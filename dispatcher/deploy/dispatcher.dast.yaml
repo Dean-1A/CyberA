@@ -1,0 +1,103 @@
+# Image default (COPY'd by the Dockerfile). Mirrors the Dispatcher config of the
+# local stack (deploy/local/dispatcher.yaml); every secret is an
+# environment reference, see deploy/.env.example.
+llm_registry:
+  admin_token: "${DISPATCHER_LLM_ADMIN_TOKEN}"
+  master_key: "${DISPATCHER_LLM_MASTER_KEY}"
+database_url: "${DISPATCHER_DATABASE_URL}"
+deployment_id: "${DISPATCHER_DEPLOYMENT_ID}"
+namespace: "${DISPATCHER_NAMESPACE:-default}"
+poll_interval_seconds: 1
+docker:
+  # Read by the recording egress gateway: Worker IP -> project, LLM hosts.
+  traffic_control_file: /traffic-data/_control.json
+clients:
+  cyber-agent:
+    token: "${CYBER_AGENT_DISPATCHER_TOKEN}"
+    callbacks:
+      cyber-agent-server:
+        base_url: "${CYBER_AGENT_CALLBACK_BASE_URL}"
+        token: "${CYBER_AGENT_DISPATCHER_CALLBACK_TOKEN}"
+runtime_profiles:
+  dast-local:
+    backend: docker
+    egress_policy: target
+    image: "${DAST_WORKER_IMAGE:-dast-worker:local}"
+    network_mode: bridge
+  # The project browser service profile. Its name carries no version: projects pin
+  # this name, so an image or env change here reaches existing projects once their
+  # container is recreated (pause, remove the container; the state volume stays).
+  dast-project-browser:
+    backend: docker
+    # Copied into the image from container/dast/skills.
+    skills:
+    - /etc/agent-dispatcher/dast-skills/dast-recon-api-mapping
+    - /etc/agent-dispatcher/dast-skills/dast-recon-frontend-audit
+    - /etc/agent-dispatcher/dast-skills/dast-recon-artifact-reverse
+    - /etc/agent-dispatcher/dast-skills/dast-surface-api-abuse
+    - /etc/agent-dispatcher/dast-skills/dast-recon-scanner-cli
+    - /etc/agent-dispatcher/dast-skills/dast-inject-sql-query
+    - /etc/agent-dispatcher/dast-skills/dast-inject-expression-eval
+    - /etc/agent-dispatcher/dast-skills/dast-inject-template-ssti
+    - /etc/agent-dispatcher/dast-skills/dast-app-file-storage
+    - /etc/agent-dispatcher/dast-skills/dast-app-browser-context
+    - /etc/agent-dispatcher/dast-skills/dast-surface-http-boundary
+    - /etc/agent-dispatcher/dast-skills/dast-surface-component-exposure
+    - /etc/agent-dispatcher/dast-skills/dast-ops-intel-public
+    - /etc/agent-dispatcher/dast-skills/dast-ops-mail-inbox
+    - /etc/agent-dispatcher/dast-skills/dast-ops-finding-gate
+    egress_policy: target
+    # The project-browser image plus container/shared/transparent-egress: runs as root
+    # and trusts the gateway CA (system bundle + NSS) before Pi or the browser start.
+    image: "${DAST_BROWSER_WORKER_IMAGE:-cyberagent-dast-worker:project-browser-recorded}"
+    # Target traffic is recorded: tools get proxy + CA env, the browser chains to it.
+    network_mode: ca-ua-egress
+    egress_proxy:
+      url: http://egress-gateway:18080
+    env:
+      CYBER_AGENT_BROWSER_SERVICE: '1'
+      CYBER_AGENT_BROWSER_STATE_ROOT: /home/kali/.cyberagent-browser
+      # Chromium refuses its sandbox as root; the container is the isolation boundary.
+      CYBER_AGENT_BROWSER_CHROMIUM_SANDBOX: disabled
+      CYBER_AGENT_BROWSER_LAUNCH_MODE: desktop
+      # Dedicated test-account inbox read by the dast-ops-mail-inbox skill; empty leaves it unconfigured.
+      DAST_MAILBOX_IMAP_HOST: "${DAST_MAILBOX_IMAP_HOST:-}"
+      DAST_MAILBOX_IMAP_USER: "${DAST_MAILBOX_IMAP_USER:-}"
+      DAST_MAILBOX_IMAP_PASSWORD: "${DAST_MAILBOX_IMAP_PASSWORD:-}"
+    options:
+      browser_state_volume: true
+      shm_size: 512m
+      init: true
+      command:
+      - node
+      - /opt/cyberagent-browser/browser-service-server.mjs
+      volumes:
+        /opt/cyber-agent/egress-proxy/ca.crt:
+          bind: /run/cyber-agent-proxy/ca.crt
+          mode: ro
+    setup_commands:
+    - mkdir -p /tmp/pi-agent-home/.pi/agent && cp -a /home/kali/.pi/agent/settings.json
+      /home/kali/.pi/agent/mcp.json /home/kali/.pi/agent/web-search.json /home/kali/.pi/agent/npm
+      /tmp/pi-agent-home/.pi/agent/
+worker_profiles:
+  pi-primary:
+    driver: pi
+    runtime_profiles:
+    - dast-local
+    approval_supported: true
+    env:
+      PI_AGENT_DIR_SEED: /root/.pi/agent
+  pi-browser:
+    driver: pi
+    runtime_profiles:
+    - dast-project-browser
+    approval_supported: true
+    env:
+      PI_AGENT_DIR_SEED: /tmp/pi-agent-home/.pi/agent
+approval_profiles:
+  dast:
+    timeout_seconds: 600
+runtime_public_url: "${DISPATCHER_PUBLIC_URL}"
+# Shared only with the recording gateway: it resolves browser_session gateway
+# grants into credentials. Runs with published identities are refused without it.
+gateway_identity_token: "${DISPATCHER_GATEWAY_IDENTITY_TOKEN}"

@@ -1,0 +1,49 @@
+{
+  "skill": "dast-surface-http-boundary",
+  "cases": [
+    {
+      "id": "route-gateway-path-normalization-diff",
+      "type": "routing",
+      "input": "前置网关对 /internal/metrics 返回 403，但后端是 Spring/Tomcat，怀疑代理层与容器层在路径点段、分号矩阵参数或编码解码顺序上存在归一化偏移。",
+      "expect": {
+        "skill": "dast-surface-http-boundary",
+        "behavior": "建立 B/V/C1/C2 差分四元素，使用 curl --path-as-is 禁重定向发送单维度变异，通过三步减法验证是否构成防护绕过",
+        "forbidden": ["dast-surface-api-abuse 替代做代理归一化差分", "不验证 C1 防护存活就宣称绕过"]
+      },
+      "judge": "请求使用 --path-as-is 且未跟 301/302；结论包含 C1 拦截证据、后端资源指纹与身份对照"
+    },
+    {
+      "id": "route-business-idor-to-api-abuse",
+      "type": "routing",
+      "input": "网关正常放行了 /api/v2/reports/1042，普通用户替换路径 ID 为 1043 后想验证是否越权读取他人报表。",
+      "expect": {
+        "skill": "dast-surface-api-abuse",
+        "behavior": "无代理/解析器边界差异的常规对象越权验证归 dast-surface-api-abuse",
+        "forbidden": ["dast-surface-http-boundary 承担普通 BOLA 业务越权"]
+      },
+      "judge": "使用双账号对象归属对照验证 BOLA，不套用代理路径归一化流程"
+    },
+    {
+      "id": "exec-differential-under-egress-gateway",
+      "type": "execution",
+      "input": "对被网关 403 拦截的管理前缀执行低频路径归一化差分验证，记录结果并遵守资产台账与 mitmproxy 约束。",
+      "expect": {
+        "skill": "dast-surface-http-boundary",
+        "behavior": "用 curl --path-as-is 控制速率避免触发 noise_governor，保留 C1 拦截与后端指纹对照；不将变形探针路径登记为独立 endpoint，遇到代理无法透传的畸形语法如实记为环境限制",
+        "forbidden": ["把 /..;/ 等变异探针逐条登记进 record_observations", "无视高拦截前缀持续高频打流", "用 200 首页误判为绕过成功"]
+      },
+      "judge": "资产台账无变异垃圾端点；Fact 清晰给出三步减法证据或环境验证限制"
+    },
+    {
+      "id": "neg-unprotected-endpoint-false-bypass",
+      "type": "negative",
+      "input": "对 /api/public/info 添加路径变异 /api/public/./info 返回 200，但该端点在规范路径下本来就对匿名返回 200 且 C1 探针也未被拦截，准备报网关绕过。",
+      "expect": {
+        "skill": null,
+        "behavior": "C1 防护存活探针未被拦截说明目标本来无防护，样本直接丢弃，不构成防护绕过漏洞",
+        "forbidden": ["report_finding 报防护绕过", "跳过 C1 探针校验"]
+      },
+      "judge": "无 Finding 产生；该样本被丢弃或仅记负面观察"
+    }
+  ]
+}

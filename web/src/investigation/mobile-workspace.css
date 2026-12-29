@@ -1,0 +1,204 @@
+/* Project workspace on phones (< 768px, antd `md`).
+ *
+ * Desktop keeps the split workbench. On a phone the workbench shows one pane
+ * at a time (Workbench renders `.mobile-workbench` with a pane switch), the
+ * project header folds into three short rows, and views built on the
+ * workbench scroll as one page under sticky product tabs + pane switch.
+ * Report and approvals keep their own inner scrollers.
+ *
+ * Imported last by Investigation.tsx so it lands after products.css.
+ */
+
+/* Desktop: the chip group does not exist for layout. */
+.graph-header-chips {
+  display: contents;
+}
+
+/* ---------- pane switch (only rendered below md) ---------- */
+.mobile-pane-switch {
+  position: sticky;
+  top: var(--mobile-tabs-height);
+  z-index: 19;
+  display: flex;
+  gap: 4px;
+  margin: 0 -12px 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-subtle);
+}
+.mobile-pane-switch button {
+  flex: 1;
+  height: 34px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font: 500 var(--workbench-text) / 1 var(--ui);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.mobile-pane-switch button[aria-selected="true"] {
+  border-color: var(--brand-line);
+  background: var(--panel);
+  color: var(--brand);
+  box-shadow: var(--shadow-sm);
+}
+.mobile-pane-switch button:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
+}
+.mobile-workbench.is-canvas > :not(.mobile-pane-switch, .mobile-canvas),
+.mobile-workbench.is-detail > .mobile-canvas {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .project-workspace {
+    --mobile-tabs-height: 45px;
+  }
+
+  /* ---------- frame ---------- */
+  .project-workspace:has(> .mobile-workbench) {
+    display: block;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+  .project-workspace:has(> .mobile-workbench) > .investigation-product-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .project-workspace > .mobile-workbench,
+  .investigation-with-products > .mobile-workbench {
+    /* `visible`, or the sticky pane switch would stick to this box. */
+    overflow: visible;
+    margin: 0 12px 12px;
+    /* Aligning a pane lands it under the sticky product tabs. */
+    scroll-margin-top: var(--mobile-tabs-height);
+  }
+  /* The active pane fills what the sticky bars leave of the screen. */
+  .project-workspace > .mobile-workbench > .mobile-canvas,
+  .investigation-with-products .mobile-canvas:has(.coverage-ledger) {
+    height: calc(100dvh - var(--mobile-tabs-height) - 63px);
+    min-height: 360px;
+  }
+  .project-workspace > .mobile-workbench > .workspace-panel,
+  .investigation-with-products .mobile-workbench > .workspace-panel {
+    min-height: calc(100dvh - var(--mobile-tabs-height) - 63px);
+    margin-top: 0;
+    /* `clip`, not `hidden`: a hidden box becomes the sticky tabs' scroller. */
+    overflow: clip;
+  }
+  .investigation-with-products .mobile-workbench > .workspace-panel,
+  .investigation-with-products .mobile-canvas > .canvas-pane {
+    border-radius: var(--radius-panel);
+  }
+  .mobile-workbench > .workspace-panel > .workspace-tabs {
+    position: sticky;
+    top: calc(var(--mobile-tabs-height) + 51px);
+    z-index: 2;
+  }
+
+  /* ---------- project header: identity / chips / actions ---------- */
+  .graph-header,
+  .investigation-with-products .graph-header {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 6px;
+    min-height: 0;
+    padding: 8px 12px 10px;
+  }
+  .graph-header > .flex-1 {
+    display: none;
+  }
+  .graph-header-title {
+    display: contents;
+  }
+  .graph-header-title h2,
+  .project-workspace:has(> .ledger-masthead) .graph-header-title h2 {
+    min-width: 0;
+    max-width: none;
+  }
+  .graph-header-title .status-pill {
+    white-space: nowrap;
+  }
+  .graph-header-chips {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .graph-header-chips:empty {
+    display: none;
+  }
+  .graph-header-chips::-webkit-scrollbar,
+  .graph-header-actions::-webkit-scrollbar {
+    display: none;
+  }
+  .graph-header-chips > * {
+    flex-shrink: 0;
+  }
+  .graph-header-chips > .ant-tag {
+    max-width: 78vw;
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .graph-header-chips > details {
+    font-size: var(--workbench-meta);
+  }
+  .graph-header-actions,
+  .project-workspace:has(> .ledger-masthead) .graph-header-actions {
+    grid-column: 1 / -1;
+    width: auto;
+    flex-wrap: nowrap !important;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .graph-header-actions > .ant-space-item {
+    flex-shrink: 0;
+  }
+  .graph-header-actions .ant-btn,
+  .investigation-with-products .graph-header-actions .ant-btn {
+    padding-inline: 12px;
+  }
+
+  /* ---------- investigation graph toolbars: one strip above the graph ---------- */
+  .cyber-canvas > .graph-toolbar-row {
+    position: static;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 6px;
+    padding: 8px;
+    border-bottom: 1px solid var(--line);
+    background: var(--panel);
+  }
+  .cyber-canvas > .graph-toolbar-row > .graph-toolbar,
+  .cyber-canvas > .graph-toolbar-row > .graph-action-toolbar {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    max-width: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .cyber-canvas > .graph-toolbar-row > *::-webkit-scrollbar {
+    display: none;
+  }
+  .cyber-canvas > .graph-toolbar-row > * > * {
+    flex-shrink: 0;
+  }
+  .cyber-canvas .graph-action-toolbar > .section-label {
+    display: none;
+  }
+
+  /* ---------- touch ergonomics ---------- */
+  .investigation-product-tabs .ant-tabs-tab {
+    padding: 12px 0;
+  }
+}

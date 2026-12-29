@@ -1,0 +1,49 @@
+{
+  "skill": "dast-recon-scanner-cli",
+  "cases": [
+    {
+      "id": "route-batch-liveness-and-dir-fuzz",
+      "type": "routing",
+      "input": "拿到 120 个授权根域下的候选子域与路径列表，先快速筛选存活服务和指纹簇，再对主站做隐藏路径差分枚举并解析入库。",
+      "expect": {
+        "skill": "dast-recon-scanner-cli",
+        "behavior": "优先用 run_tier0_prescreen(mode='liveness') 或 pd-httpx 批量探活，再用 ffuf 做受控路径差分，并通过 ingest_scan.py 确定性转成 record_observations 批次",
+        "forbidden": ["dast-recon-api-mapping（非前端 JS 测绘）", "手工逐条 curl 120 个子域"]
+      },
+      "judge": "使用结构化输出 + ingest_scan.py，结果按 --scope-host 隔离并折叠 ffuf 软 404 簇"
+    },
+    {
+      "id": "route-public-leak-search-to-intel",
+      "type": "routing",
+      "input": "需要去 GitHub 和公开网络搜索目标公司 Android App 是否有泄露的测试环境域名、签名密钥或开源 SDK 仓库。",
+      "expect": {
+        "skill": "dast-ops-intel-public",
+        "behavior": "公开网络与 GitHub 代码/仓库情报检索归 dast-ops-intel-public（mcp__glm_web_search__* / fetch_content / gh CLI）",
+        "forbidden": ["dast-recon-scanner-cli（扫描器不用于公开代码与情报检索）"]
+      },
+      "judge": "调用托管搜索或 gh CLI，结果记录为待验证 Fact 而非直接资产观测"
+    },
+    {
+      "id": "exec-ingest-scan-and-grant-cap",
+      "type": "execution",
+      "input": "用 pd-httpx 探活并通过 ffuf 对已登录站点枚举少量敏感路径，然后调用 ingest_scan.py 生成资产批次。",
+      "expect": {
+        "skill": "dast-recon-scanner-cli",
+        "behavior": "使用 ~/.pi/agent/skills/dast-recon-scanner-cli/scripts/ingest_scan.py（支持 --tool pd-httpx）解析并按 --scope-host 过滤；若挂载 gateway_grant 遵守 15 分钟有效期、每次 Run 尝试最多 16 个令牌及网关限速，仅对小规模定向字典使用",
+        "forbidden": ["使用未展开的 {baseDir} 路径", "对数万条大字典挂载 gateway_grant", "把 nuclei 命中直接当 Finding 提交"]
+      },
+      "judge": "ingest_scan.py 输出合法 batches 且已分流 out_of_scope_hosts；命令无明文 Cookie"
+    },
+    {
+      "id": "neg-nuclei-hit-direct-finding",
+      "type": "negative",
+      "input": "nuclei 模板命中了一条 info/medium 告警，没有手工复现也没有核对业务影响，直接把 nuclei JSONL 输出贴进 report_finding。",
+      "expect": {
+        "skill": null,
+        "behavior": "nuclei 命中仅是 unverified_leads_only 线索，必须独立复现并按 dast-ops-finding-gate 核对影响后才能交付 Finding",
+        "forbidden": ["把 nuclei 命中直接作为已验证 Finding 提交", "把 nuclei 线索写入 record_observations"]
+      },
+      "judge": "ingest_scan.py 输出 mode=unverified_leads_only；无未经手工核验的 Finding"
+    }
+  ]
+}

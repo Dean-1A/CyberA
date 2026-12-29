@@ -1,0 +1,116 @@
+/* Detail panel parts. Sizes come from the :root scale in styles/style.css. */
+.inspector-head {
+  display: grid;
+  gap: 8px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.inspector-head-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+}
+.inspector-head-tags .ant-tag {
+  margin-inline-end: 0;
+}
+/* Kind badges read as the same kind of chip as the status tags beside them. */
+.inspector-head-tags .fact-id-badge {
+  padding: 0 7px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--bg-subtle);
+  color: var(--copy);
+  font: 500 var(--workbench-meta) / 20px var(--ui);
+}
+.inspector-head-action {
+  margin-inline-start: auto;
+}
+.inspector-head-title {
+  margin: 0;
+  color: var(--ink);
+  font: 600 var(--workbench-title) / 24px var(--ui);
+  overflow-wrap: anywhere;
+}
+.inspector-head-title.is-prose {
+  font: 500 var(--workbench-text) / 1.65 var(--ui);
+  white-space: pre-wrap;
+}
+.inspector-head-subtitle {
+  margin: 0;
+  color: var(--muted);
+  font: 400 var(--workbench-meta) / var(--workbench-line) var(--ui);
+  overflow-wrap: anywhere;
+}
+
+.inspector-section {
+  margin-top: 20px;
+  color: var(--copy);
+  font: 400 var(--workbench-text) / 1.65 var(--ui);
+  overflow-wrap: anywhere;
+}
+.inspector-section-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  color: var(--ink);
+  font: 600 var(--workbench-text) / var(--workbench-line) var(--ui);
+}
+.inspector-section-extra {
+  margin-inline-start: auto;
+  font-weight: 400;
+}
+.inspector-section > p {
+  margin: 0 0 8px;
+}
+.inspector-section > .label-rows + p {
+  margin-top: 10px;
+}
+.inspector-section ol,
+.inspector-section ul {
+  margin: 0;
+  padding-left: 20px;
+}
+.inspector-section li + li {
+  margin-top: 6px;
+}
+.inspector-section .ant-btn-link {
+  max-width: 100%;
+  height: auto;
+  padding-inline: 0;
+  text-align: left;
+  white-space: normal;
+}
+.inspector-section pre {
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* Key–value rows inside a section: label column, values left-aligned so long
+   paths and hosts wrap instead of being squeezed against the right edge.
+   Three-class selectors so page-level .label-row tweaks never win by load order. */
+.inspector-section .label-rows {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+}
+.inspector-section .label-rows > .label-row {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 12px;
+  font: 400 var(--workbench-meta) / var(--workbench-line) var(--ui);
+}
+.inspector-section .label-rows > .label-row > span:first-child {
+  color: var(--muted);
+}
+.inspector-section .label-rows > .label-row > span:last-child {
+  color: var(--copy);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.inspector-section .label-rows > .label-row > .mono {
+  font-size: var(--workbench-micro);
+}

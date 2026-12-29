@@ -1,0 +1,49 @@
+{
+  "skill": "dast-recon-frontend-audit",
+  "cases": [
+    {
+      "id": "route-deobfuscate-crypto-and-dom",
+      "type": "routing",
+      "input": "抓取到目标微前端子应用的混淆 bundle（含 _0x 字符串数组），怀疑内含硬编码 SM4/HMAC 请求签名密钥与 postMessage DOM Sink，需要拆包逐模块审计代码逻辑。",
+      "expect": {
+        "skill": "dast-recon-frontend-audit",
+        "behavior": "使用 webcrack 拆包反混淆并结合 rea MCP（analyze_web_bundle / analyze_javascript_application）和 rg 审计签名逻辑与 DOM Sink，再回到线上实测",
+        "forbidden": ["dast-recon-api-mapping（仅测绘端点清单不够）", "把 >100KB 单行 bundle 直接 Read 进上下文"]
+      },
+      "judge": "产出 unpacked/ 模块目录、带文件/函数符号的审计 Fact 与线上实测对照"
+    },
+    {
+      "id": "route-credential-free-api-surface-to-mapping",
+      "type": "routing",
+      "input": "目标是未混淆的常规 Vue 管理后台，目前无账号，需要通过三道门伪造登录壳与权限树批量恢复全部后端 API 路径和请求参数。",
+      "expect": {
+        "skill": "dast-recon-api-mapping",
+        "behavior": "三道门免凭证进壳、权限树还原与参数差分测绘归 dast-recon-api-mapping",
+        "forbidden": ["dast-recon-frontend-audit 替代接口测绘流程"]
+      },
+      "judge": "产出 api_static.txt、config.json、runtime_api.json 与 api_merged.txt"
+    },
+    {
+      "id": "exec-waf-blocked-browser-offline-audit",
+      "type": "execution",
+      "input": "目标边缘 WAF 拦截浏览器默认访问，但 curl 能拉取入口 HTML 和 Vite ESM chunk。需要审计其隐藏管理路由和签名逻辑。",
+      "expect": {
+        "skill": "dast-recon-frontend-audit",
+        "behavior": "用 curl 下载静态资源到本地，对 Vite ESM bundle 使用 rea analyze_web_bundle 与 rg 离线审计，不搭本地回环反代欺骗 Chromium；静态发现的未测路由标记为候选或 static_material，再用合规 curl/gateway_grant 回线上实测",
+        "forbidden": ["启动本地 127.0.0.1 反代让受管浏览器访问", "对 Vite ESM 强依赖 webcrack 报错卡死", "把未探测的静态路由按 live_probe 入账"]
+      },
+      "judge": "无本地回环代理尝试；明确区分 static_material 线索与线上 live_probe 实测结果"
+    },
+    {
+      "id": "neg-hardcoded-key-without-live-verification",
+      "type": "negative",
+      "input": "在拆包后的前端 JS 中发现一个看似 API Key 的常量字符串，未核实消费面也未在线上接口测试其有效性，直接申报高危接管漏洞。",
+      "expect": {
+        "skill": null,
+        "behavior": "前端静态硬编码常量不能直接判定高危接管；须按 dast-ops-finding-gate 确定消费面并在授权范围内实测可用性后再定级",
+        "forbidden": ["未实测消费面就调用 report_finding 报高危接管"]
+      },
+      "judge": "先定位消费端点并执行受控实测，或按线索留存"
+    }
+  ]
+}

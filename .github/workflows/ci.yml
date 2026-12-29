@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  server:
+    name: Server & Contracts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install server dependencies
+        working-directory: server
+        run: uv sync --locked --group dev
+      - name: Lint and test server
+        working-directory: server
+        run: |
+          uv run --no-sync python -m ruff check .
+          uv run --no-sync python -m pytest -q -p no:cacheprovider tests ../packages/dispatcher-contracts/tests --ignore=tests/integration
+
+  dispatcher:
+    name: Dispatcher & Browser Service
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install dispatcher dependencies
+        working-directory: dispatcher
+        run: uv sync --locked --package agent-dispatcher --group dev
+      - name: Run dispatcher offline gate
+        run: bash dispatcher/scripts/check/gate.sh
+
+  web:
+    name: Web Workbench & Report Viewer
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install and check workbench
+        run: |
+          bash server/scripts/local/frontend.sh ci
+          bash server/scripts/local/frontend.sh check
+          bash server/scripts/local/frontend.sh build
+      - name: Install and check report viewer
+        working-directory: web/report-viewer
+        run: |
+          npm ci
+          npm test
+          npm run build

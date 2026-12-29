@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cyber-agent"
+version = "0.2.1"
+description = "DAST orchestration and Fact Graph API"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "agent-dispatcher-contracts==0.1.0",
+    "fastapi",
+    "python-multipart>=0.0.22",
+    "uvicorn",
+    "pydantic",
+    "PyYAML",
+    "httpx",
+    "idna>=3.7",
+    "jsonschema>=4.18,<5",
+    "anyio>=4.11",
+    "python-dotenv",
+    "SQLAlchemy>=2.0,<3",
+    "PyMySQL>=1.1,<2",
+    "cryptography>=50.0.1,<51",
+]
+
+[project.scripts]
+cyber-agent = "cyber_agent.cli:main"
+
+[tool.uv.sources]
+agent-dispatcher-contracts = { path = "../packages/dispatcher-contracts", editable = true }
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "ruff",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+# Default: offline unit/contract checks. Service and browser gates are explicit.
+testpaths = ["tests/unit", "../packages/dispatcher-contracts/tests"]
+
+[tool.ruff]
+line-length = 88
+fix = false
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501"]
+
+[tool.setuptools.packages.find]
+include = ["cyber_agent*"]
+
+[tool.setuptools.package-data]
+"cyber_agent" = ["prompts/*.json"]
+"cyber_agent.reports" = ["*.md", "profiles/*.json"]
+"cyber_agent.scenarios.investigation" = ["prompts/*.md"]
+"cyber_agent.scenarios.investigation.dast" = ["prompts/*.md"]

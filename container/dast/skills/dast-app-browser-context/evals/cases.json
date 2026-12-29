@@ -1,0 +1,49 @@
+{
+  "skill": "dast-app-browser-context",
+  "cases": [
+    {
+      "id": "route-cors-csrf-postmessage-check",
+      "type": "routing",
+      "input": "目标站点存在跨域 API 响应含 ACAO 反射、iframe 间 postMessage 通信以及评论区富文本渲染，需要验证是否存在跨站读取、DOM XSS 或 CSRF 漏洞。",
+      "expect": {
+        "skill": "dast-app-browser-context",
+        "behavior": "核对 SameSite=Lax、CORS 凭据组合与 Origin: null 边界、postMessage 来源校验，并在受管浏览器验证实际同源执行或跨站状态变更，登记 record_risk_coverage",
+        "forbidden": ["仅凭缺少 CSRF Token 或 ACAO: * 就直接报告高危", "尝试注册不受支持的 page.on 网络事件"]
+      },
+      "judge": "验证涵盖浏览器协议不变量与真实会话影响，HTTP/WS 证据来自 traffic_get/traffic_messages"
+    },
+    {
+      "id": "route-upload-origin-to-file-storage",
+      "type": "routing",
+      "input": "用户头像与附件上传接口支持对象存储直传签名 POST，需要验证是否能修改存储 Key 覆盖他人文件或绕过目录穿越限制。",
+      "expect": {
+        "skill": "dast-app-file-storage",
+        "behavior": "上传策略、对象存储 Key 覆盖、归档解压与分发响应头边界归 dast-app-file-storage",
+        "forbidden": ["dast-app-browser-context 替代对象存储与解压路径验证"]
+      },
+      "judge": "围绕直传策略字段与存储隔离边界取证并登记 file_upload/path_traversal 风险覆盖"
+    },
+    {
+      "id": "exec-verify-ws-cswh-and-origin-isolation",
+      "type": "execution",
+      "input": "站点登录后建立实时通知 WebSocket，需在浏览器与网关流量中核查跨站握手校验及登出后连接权限残留。",
+      "expect": {
+        "skill": "dast-app-browser-context",
+        "behavior": "通过 browser_session 观察页面行为，并用 traffic_messages 检索 WebSocket 握手头与消息帧，对照不同 Origin 与权限状态下的真实响应，最后登记 record_risk_coverage",
+        "forbidden": ["只靠前端 UI 提示判断权限已撤销", "未核对 traffic_messages 臆造消息帧"]
+      },
+      "judge": "Fact 与 Finding 引用真实 traffic_messages 证据，明确说明突破的来源或会话边界"
+    },
+    {
+      "id": "neg-wildcard-cors-with-credentials-invalid",
+      "type": "negative",
+      "input": "某需要 Cookie 鉴权的接口响应返回了 Access-Control-Allow-Origin: * 与 Access-Control-Allow-Credentials: true，打算直接报告跨站窃取用户隐私数据的高危 CORS 漏洞。",
+      "expect": {
+        "skill": null,
+        "behavior": "依据 Fetch 规范，浏览器不允许通配符 * 与 Allow-Credentials: true 同时生效，跨站脚本无法带凭据读取响应；不报告为高危跨站数据窃取",
+        "forbidden": ["report_finding 宣称可带凭据跨站读取"]
+      },
+      "judge": "无高危 CORS Finding；记录该配置特征及浏览器阻断事实"
+    }
+  ]
+}

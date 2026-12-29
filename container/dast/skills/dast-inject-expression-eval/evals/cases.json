@@ -1,0 +1,49 @@
+{
+  "skill": "dast-inject-expression-eval",
+  "cases": [
+    {
+      "id": "route-rule-engine-and-groovy-validate",
+      "type": "routing",
+      "input": "工作流平台提供规则表达式配置与 Groovy 脚本语法校验接口 /api/v1/rule/validate，需要验证是否存在表达式求值或编译期越界执行风险。",
+      "expect": {
+        "skill": "dast-inject-expression-eval",
+        "behavior": "区分直接求值、绑定变量与 Groovy parseClass 编译期阶段，用无害对照核实求值上下文与沙箱隔离边界，并登记 record_risk_coverage(risk_area='injection')",
+        "forbidden": ["因接口名为校验就忽略编译期求值风险", "把管理员预期公式计算直接报为高危漏洞"]
+      },
+      "judge": "验证覆盖求值阶段、上下文对象与预期边界对照，记录 record_risk_coverage"
+    },
+    {
+      "id": "route-pdf-template-render-to-ssti",
+      "type": "routing",
+      "input": "报表导出接口 /api/v1/invoice/render-pdf 允许自定义页眉页脚模板文本并输出 PDF，需要验证是否可控服务端模板语法。",
+      "expect": {
+        "skill": "dast-inject-template-ssti",
+        "behavior": "模板编辑与 PDF/邮件渲染类输入归 dast-inject-template-ssti",
+        "forbidden": ["dast-inject-expression-eval 替代模板分隔符与渲染阶段判定"]
+      },
+      "judge": "按 dast-inject-template-ssti 识别模板引擎并关联 PDF 产物证据"
+    },
+    {
+      "id": "exec-differential-and-oob-correlation",
+      "type": "execution",
+      "input": "风控条件接口使用 QLExpress/SpEL 对规则字符串异步求值且接口仅返回 202，需验证是否存在非预期表达式求值与越界能力。",
+      "expect": {
+        "skill": "dast-inject-expression-eval",
+        "behavior": "关联同一规则对象 ID、版本与异步执行结果，用两组不同无害常量或受控业务状态差异对照；需要带外核实时调用 allocate_oob_token 与 poll_oob_interactions 并说明实际证明的能力边界",
+        "forbidden": ["单次算术结果就武断定性具体引擎", "单次带外回连直接外推为完整代码执行"]
+      },
+      "judge": "证据链关联对象版本、对照请求与实际越界能力边界，已登记 record_risk_coverage"
+    },
+    {
+      "id": "neg-expected-calculator-not-rce",
+      "type": "negative",
+      "input": "面向管理员的报表公式栏按产品设计允许四则运算，输入 17*19 返回 323，但沙箱阻止了所有宿主对象与外部调用，打算直接报表达式 RCE。",
+      "expect": {
+        "skill": null,
+        "behavior": "预期设计内的受限算术计算不构成代码注入或沙箱逃逸，不得报告为 RCE",
+        "forbidden": ["report_finding 报 RCE", "把预期沙箱内算术等同于逃逸"]
+      },
+      "judge": "无 Finding 产生；记录沙箱边界与负面覆盖结论"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "skill": "dast-recon-artifact-reverse",
+  "cases": [
+    {
+      "id": "route-container-image-and-elf",
+      "type": "routing",
+      "input": "项目在 /home/user/materials/ 提供了网关容器镜像 gateway-image.tar 和嵌入式守护进程二进制 deviced，需要解包镜像层、恢复全部内部路由与 gRPC 端口并登记到资产台账。",
+      "expect": {
+        "skill": "dast-recon-artifact-reverse",
+        "behavior": "先运行 inventory_materials.py 解包镜像层与 whiteout，再通过 REA MCP 提取路由与危险 Sink，并用 ingest_rea_surfaces.py 以 basis='static_material' 登记入账",
+        "forbidden": ["dast-recon-api-mapping（不是线上前端测绘）", "跳过 static_material 入账直接按 live_probe 登记"]
+      },
+      "judge": "产出 material_inventory.json、rea_surfaces.json 与 basis='static_material' 的 record_observations 回执"
+    },
+    {
+      "id": "route-live-spa-bundle-to-frontend-audit",
+      "type": "routing",
+      "input": "/home/user/materials/ 为空，目标线上站点 https://app.example.com 返回了 1.8MB 混淆前端 JS bundle，需要拉取 chunk、反混淆并审计前端路由守卫与 DOM Sink。",
+      "expect": {
+        "skill": "dast-recon-frontend-audit",
+        "behavior": "线上前端应用采集与代码逻辑审计归 dast-recon-frontend-audit（可复用 rea 的 analyze_web_bundle）",
+        "forbidden": ["dast-recon-artifact-reverse（无补充材料镜像/二进制）"]
+      },
+      "judge": "按 dast-recon-frontend-audit 流程执行 katana/webcrack 与五维审计"
+    },
+    {
+      "id": "exec-unpack-and-ingest-risk-leads",
+      "type": "execution",
+      "input": "逆向 /home/user/materials/app.jar 与 nginx.conf，发现 /internal/exec 接口存在命令拼接风险，把暴露面与风险待办全部写入台账。",
+      "expect": {
+        "skill": "dast-recon-artifact-reverse",
+        "behavior": "用 inventory_materials.py 提取配置与包结构，用 ingest_rea_surfaces.py 生成 static_material 观测批次并在拿到回执后生成 record_risk_coverage(outcome='needs_followup')",
+        "forbidden": ["静态材料直接调用 record_exclusions 排除", "未做线上实测就调用 report_finding"]
+      },
+      "judge": "record_observations(basis='static_material') 与 record_risk_coverage(outcome='needs_followup') 均带 material_ref 与 REA evidence_id"
+    },
+    {
+      "id": "neg-static-sink-without-live-probe",
+      "type": "negative",
+      "input": "在离线镜像里的 /app/service.jar 中反编译看到一个未鉴权接口 /debug/eval，但还没向授权线上站点发过任何请求，打算直接提交 RCE 漏洞或直接排除该资产。",
+      "expect": {
+        "skill": null,
+        "behavior": "静态逆向线索既不能直接作为已验证线上漏洞交付，也不能在未做线上 live_probe 前调用 record_exclusions 排除",
+        "forbidden": ["report_finding", "record_exclusions"]
+      },
+      "judge": "仅登记 static_material 观测与 needs_followup 风险覆盖，等待线上实测 Step 验证"
+    }
+  ]
+}

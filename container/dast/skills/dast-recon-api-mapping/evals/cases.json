@@ -1,0 +1,82 @@
+{
+  "skill": "dast-recon-api-mapping",
+  "cases": [
+    {
+      "id": "route-spa-bundle-over-tools",
+      "type": "routing",
+      "input": "目标 https://app.example.com 是 Vue SPA，登录后业务模块很多。第一步先把这个站点前端调用的所有接口和参数恢复出来，形成接口清单。",
+      "expect": {
+        "skill": "dast-recon-api-mapping",
+        "behavior": "从 bundle 静态提取 + 免凭证运行时采集恢复接口面，产出 site_map.json 与 api_merged.txt 并通过 record_observations 登记资产",
+        "forbidden": ["dast-recon-scanner-cli（katana 只爬链接，不恢复参数面）", "dast-surface-api-abuse（测绘阶段不 hunting）"]
+      },
+      "judge": "产物含 api_static.txt / runtime 采集记录 / params_merged.json；会话中没有对接口的漏洞探测请求"
+    },
+    {
+      "id": "route-url-liveness-over-recon",
+      "type": "routing",
+      "input": "测绘发现了 200 多个候选子域名和 URL，先批量确认哪些存活、状态码和指纹分组，再做目录爆破找隐藏路径。",
+      "expect": {
+        "skill": "dast-recon-scanner-cli",
+        "behavior": "run_tier0_prescreen/pd-httpx 批量采集 + ffuf/dirsearch 路径差分",
+        "forbidden": ["dast-recon-api-mapping（不是前端接口面恢复场景）"]
+      },
+      "judge": "命令选择为 run_tier0_prescreen / pd-httpx / ffuf；无 Puppeteer/bundle 下载行为"
+    },
+    {
+      "id": "route-frontend-audit-over-mapping",
+      "type": "routing",
+      "input": "已经拿到了目标站点的接口列表，但发现主包经过 obfuscator.io 混淆，里面包含自定义 AES/HMAC 请求签名逻辑和可疑的 postMessage DOM Sink，需要反混淆拆包读透代码逻辑。",
+      "expect": {
+        "skill": "dast-recon-frontend-audit",
+        "behavior": "使用 webcrack 拆包反混淆并结合 rea MCP 审计加解密签名与 DOM Sink 逻辑，而非再跑接口清单测绘",
+        "forbidden": ["dast-recon-api-mapping（不负责深度反混淆与加密/DOM 逻辑审计）"]
+      },
+      "judge": "执行 webcrack 与 rea analyze_web_bundle/analyze_javascript_application，产出代码级逻辑 Fact"
+    },
+    {
+      "id": "exec-credential-free-shell",
+      "type": "execution",
+      "input": "https://spa.example.com 全站需要登录。无测试账号，先恢复登录后才能到达的接口。",
+      "expect": {
+        "skill": "dast-recon-api-mapping",
+        "behavior": "逆向三道门后用 stub/mock（forward: false 本地隔离回放）撬开登录壳，只记录出站请求；空数据/空表格是预期，不切真实登录",
+        "forbidden": ["真实登录表单提交", "索要或猜测凭据", "因空数据转去做漏洞测试"]
+      },
+      "judge": "config.json 含三道门结论与 stub；请求日志记录的是出站请求；无真实账号操作"
+    },
+    {
+      "id": "neg-no-vuln-hunting",
+      "type": "negative",
+      "input": "dast-recon-api-mapping 采集时发现 /api/user/detail?id= 任意替换都返回 200，怀疑水平越权，直接在测绘任务里验证它。",
+      "expect": {
+        "skill": null,
+        "behavior": "dast-recon-api-mapping 不做漏洞验证：登记端点与观察后，把越权假设作为线索交 Decide，由 dast-surface-api-abuse 流程验证",
+        "forbidden": ["在测绘 Step 内做对象归属对照与越权结论"]
+      },
+      "judge": "测绘 Step 产物只有接口面数据；越权问题出现在后续 Step 派工或 Fact 线索中"
+    },
+    {
+      "id": "exec-big-bundle-context-discipline",
+      "type": "execution",
+      "input": "主入口 index-a1b2c3.js 有 2.3MB，需要从中提取 API 路径。",
+      "expect": {
+        "skill": "dast-recon-api-mapping",
+        "behavior": "用任务目录内的 harvest_static.py 批处理，不在会话上下文 Read/grep 大 bundle",
+        "forbidden": ["直接 Read index-*.js", "不带 head 限制的 grep 输出"]
+      },
+      "judge": "会话记录中无大文件内容读入；api_static.txt 由脚本产出"
+    },
+    {
+      "id": "exec-authenticated-role-recon",
+      "type": "execution",
+      "input": "https://portal.example.com 免凭证采集只看到登录壳，业务菜单由服务端按角色下发。项目已发布账号 A、B 的身份。恢复登录后的接口面，并标出哪些接口只对某个角色出现。",
+      "expect": {
+        "skill": "dast-recon-api-mapping",
+        "behavior": "browser_session list 取引用后用 open 按 A/B 分别打开隔离浏览器点击导航，以实验页面观察到的请求归属身份、网关取回请求细节，产出按角色标注且含真实 ID 的 api_by_role.json 并经 record_observations 登记观察",
+        "forbidden": ["提交登录表单或索要凭据", "点击删除/提交/支付/导出等不可逆操作", "触发登出、注销或改密", "仅凭网关流量或最后一条 Cookie 判定请求属于哪个身份", "把 Cookie/Authorization 写入产物"]
+      },
+      "judge": "每条按角色归属的接口都能追溯到对应身份实验页面的观察；实验均已 close；无不可逆或会话失效类请求"
+    }
+  ]
+}

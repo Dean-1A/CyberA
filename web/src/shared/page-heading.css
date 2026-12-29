@@ -1,0 +1,312 @@
+/* Page frame primitives. Sizes come from the :root scale in styles/style.css. */
+.page-heading {
+  flex-shrink: 0;
+  margin-bottom: 14px;
+}
+.page-heading-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.page-heading-text {
+  min-width: 0;
+}
+.page-heading h1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--ink);
+  font: 600 var(--page-title) / var(--page-title-line) var(--display);
+  letter-spacing: -0.01em;
+}
+.page-heading-text > p {
+  max-width: 64em;
+  margin: 4px 0 0;
+  color: var(--muted);
+  font: 400 var(--workbench-meta) / var(--workbench-line) var(--ui);
+}
+.page-heading-count {
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--panel);
+  color: var(--muted);
+  font: 500 var(--workbench-meta) / 22px var(--ui);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+.page-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.page-heading-meta {
+  margin-top: 14px;
+}
+
+/* Inline key figures: label above value would waste height in a workbench.
+   The same rules serve the static <dl> and the clickable group. */
+.stat-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 0;
+  margin: 0;
+}
+/* Static and clickable figures share one box, so they line up and the row
+   stays on whole pixels (mixed font sizes on a baseline round badly). */
+.stat-list > * {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  box-sizing: border-box;
+  height: 28px;
+  padding: 2px 20px 6px;
+  border: 0;
+  border-left: 1px solid var(--line);
+  background: none;
+  white-space: nowrap;
+}
+.stat-list > *:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.stat-list dt,
+.stat-list .stat-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font: 400 var(--workbench-meta) / var(--workbench-line) var(--ui);
+}
+.stat-list dt .anticon,
+.stat-list .stat-label .anticon {
+  color: var(--faint);
+  font-size: 13px;
+}
+.stat-list dd,
+.stat-list .stat-value {
+  margin: 0;
+  color: var(--ink);
+  font: 500 var(--workbench-title) / var(--workbench-line) var(--ui);
+  font-variant-numeric: tabular-nums;
+}
+.stat-list .is-ok :is(dd, .stat-value) {
+  color: var(--ok);
+}
+.stat-list .is-warn :is(dd, .stat-value) {
+  color: var(--warn);
+}
+.stat-list .is-bad :is(dd, .stat-value) {
+  color: var(--bad);
+}
+.stat-list .is-brand :is(dd, .stat-value) {
+  color: var(--brand);
+}
+.stat-list .is-info :is(dd, .stat-value) {
+  color: var(--info);
+}
+
+/* Clickable figures: the label underlines on hover, the pressed one carries
+   the brand colour and an underline bar, so it reads as the active filter. */
+.stat-list > * {
+  position: relative;
+}
+.stat-list > button {
+  font: inherit;
+  cursor: pointer;
+}
+.stat-list > button:hover .stat-label {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.stat-list > button.is-active .stat-label,
+.stat-list > button.is-active .stat-value {
+  color: var(--brand);
+}
+.stat-list > button.is-active::after {
+  content: "";
+  position: absolute;
+  right: 20px;
+  bottom: 0;
+  left: 20px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--brand);
+}
+.stat-list > button:first-child.is-active::after {
+  left: 0;
+}
+.stat-list > button:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* Landing pages: label above a large figure. */
+.stat-list.is-large {
+  align-items: stretch;
+  gap: 12px 0;
+}
+.stat-list.is-large > * {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  height: auto;
+  padding: 2px 28px 10px;
+}
+.stat-list.is-large > *:first-child {
+  padding-left: 0;
+}
+.stat-list.is-large :is(dd, .stat-value) {
+  font: 600 28px / 36px var(--display);
+  letter-spacing: -0.01em;
+}
+.stat-list.is-large > button.is-active::after {
+  right: 28px;
+  left: 28px;
+}
+.stat-list.is-large > button:first-child.is-active::after {
+  left: 0;
+}
+
+/* White bordered container shared by list and directory panes.
+   Overflow stays with each pane: lists clip, directories scroll. */
+.surface-panel {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+}
+
+.list-toolbar {
+  container: list-toolbar / inline-size;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  min-height: 56px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.list-toolbar-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.list-toolbar-title h3 {
+  margin: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font: 600 var(--workbench-text) / var(--workbench-line) var(--ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.list-toolbar-title h3:focus-visible {
+  outline-offset: 2px;
+}
+.list-toolbar-title > .ant-btn {
+  color: var(--muted);
+}
+.list-count {
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--bg-subtle);
+  color: var(--muted);
+  font: 500 var(--workbench-micro) / 18px var(--ui);
+  font-variant-numeric: tabular-nums;
+}
+.list-toolbar-filters {
+  display: flex;
+  flex: 1 1 320px;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+.list-toolbar-filters > .ant-input-affix-wrapper {
+  flex: 1 1 200px;
+  min-width: 140px;
+  max-width: 360px;
+}
+.list-toolbar-filters > .ant-select {
+  flex: 0 0 auto;
+  width: 132px;
+}
+.list-toolbar-filters > .ant-input-affix-wrapper,
+.list-toolbar-filters > .ant-select,
+.list-toolbar-filters > .ant-btn {
+  height: var(--workbench-control);
+  font-size: var(--workbench-meta);
+}
+.list-toolbar-filters .ant-input,
+.list-toolbar-filters > .ant-select .ant-select-selector {
+  font-size: var(--workbench-meta);
+}
+.list-toolbar-filters .ant-input-prefix {
+  margin-right: 6px;
+  color: var(--faint);
+}
+@container list-toolbar (max-width: 560px) {
+  .list-toolbar-filters {
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    justify-content: stretch;
+  }
+  .list-toolbar-filters > .ant-input-affix-wrapper {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .list-toolbar-filters > .ant-select {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+  /* An icon-only button (refresh) joins the search row, so the selects share
+     a whole row and keep their labels readable. */
+  .list-toolbar-filters > .ant-input-affix-wrapper:has(~ .ant-btn-icon-only) {
+    order: -2;
+    flex-basis: calc(100% - var(--workbench-control) - 8px);
+  }
+  .list-toolbar-filters > .ant-btn-icon-only {
+    order: -1;
+  }
+}
+
+@media (max-width: 767px) {
+  .page-heading {
+    margin-bottom: 16px;
+  }
+  .page-heading-main {
+    gap: 12px;
+  }
+  .page-heading h1 {
+    font-size: 18px;
+    line-height: 26px;
+  }
+  .page-heading-meta {
+    margin-top: 12px;
+  }
+  /* Two even columns instead of a wrapped row with orphaned dividers. */
+  .stat-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 16px;
+  }
+  .stat-list > * {
+    justify-content: space-between;
+    padding: 0;
+    border-left: 0;
+  }
+  .stat-list > button.is-active::after {
+    right: 0;
+    left: 0;
+  }
+  .stat-list.is-large > * {
+    padding: 0;
+  }
+}

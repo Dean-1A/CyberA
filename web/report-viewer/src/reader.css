@@ -1,0 +1,13 @@
+.report-reader .final-report { box-sizing: border-box; width: 100%; max-width: 80ch; margin: 0 auto; padding: 30px 0 48px; background: var(--panel); color: var(--copy); line-height: 1.9; font-size: 14px; overflow-wrap: anywhere; font-family: var(--ui); border: 0; box-shadow: none; border-radius: 0; }
+.report-reader .final-report h1 { font-size: 26px; font-weight: 600; line-height: 1.5; color: var(--ink); margin: 0 0 30px; text-wrap: balance; }
+.report-reader .final-report h2 { margin: 34px 0 14px; font-size: 19px; line-height: 1.6; color: var(--ink); border: 0; padding: 0; }
+.report-reader .final-report h3 { margin: 24px 0 10px; font-size: 16px; color: var(--ink); }
+.report-reader .final-report h4 { margin: 20px 0 8px; font-size: 14px; }
+.report-reader .final-report p { margin: 12px 0; }
+.report-reader .final-report blockquote { margin: 20px 0; padding: 8px 16px; background: var(--canvas); border-left: 3px solid var(--faint); color: var(--muted); }
+.report-reader .final-report pre.report-evidence { padding: 16px; border: 1px solid var(--line); background: var(--canvas); color: var(--copy); font-size: 12px; line-height: 1.7; white-space: pre; overflow-x: auto; border-radius: 4px; }
+.report-reader .report-table { table-layout: fixed; width: 100%; font-size: var(--workbench-meta); }
+.report-reader .report-table th { background: var(--canvas); color: var(--ink); }
+.report-reader .final-report li { margin: 6px 0; }
+.report-ref { border: none; background: none; padding: 0; font: inherit; color: var(--brand); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.report-ref:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }

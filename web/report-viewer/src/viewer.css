@@ -1,0 +1,55 @@
+:root {
+  --canvas: #f4f6f5;
+  --panel: #fff;
+  --ink: #162f2b;
+  --copy: #283d3a;
+  --muted: #526966;
+  --faint: #96bcae;
+  --brand: #15624f;
+  --line: #d8e2dd;
+  --ui: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --workbench-meta: 14px;
+  font-family: var(--ui);
+  color: var(--ink);
+  background: var(--canvas);
+}
+body { margin: 0; }
+.toolbar, .controls, .toolbar strong, .metadata {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.toolbar { padding: 16px 5vw; border-bottom: 1px solid var(--line); background: var(--panel); }
+.toolbar strong { font-size: 20px; letter-spacing: -.6px; }
+.toolbar > span { color: var(--muted); font-size: 14px; }
+.controls { margin-left: auto; gap: 4px; }
+button { border: 0; border-radius: 7px; background: transparent; color: var(--brand); cursor: pointer; padding: 10px 16px; font: 600 14px var(--ui); }
+button:hover { background: var(--canvas); }
+.primary { color: white; background: var(--brand); }
+.primary:hover { background: #0c4a3b; }
+button:focus-visible { outline: 3px solid var(--faint); outline-offset: 3px; }
+.report-reader {
+  box-sizing: border-box;
+  width: min(850px, 94vw);
+  margin: 4vh auto 8vh;
+  padding: 28px clamp(22px, 6vw, 72px) 20px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: 0 8px 24px #1a3d3206;
+}
+.metadata { justify-content: space-between; padding-bottom: 20px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+.metadata span:first-child { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.metadata span:last-child { flex-shrink: 0; }
+[role="alert"] { color: #9c3128; }
+.report-reader .final-report { max-width: none; font-size: 16px; }
+.report-table { border-collapse: collapse; }
+.report-table th, .report-table td { text-align: left; padding: 9px 12px; border: 1px solid var(--line); }
+.report-inline-code { font-size: .9em; background: var(--canvas); padding: 2px 5px; border-radius: 4px; }
+@media (max-width: 520px) {
+  .toolbar > span { display: none; }
+  .toolbar { padding: 12px 4vw; }
+  button { padding-inline: 10px; }
+  .report-reader { margin-top: 16px; padding-inline: 18px; }
+  .report-reader .final-report { font-size: 15px; }
+}

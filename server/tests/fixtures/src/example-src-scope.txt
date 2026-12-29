@@ -1,0 +1,20 @@
+SRC漏洞（常规漏洞提交）测试范围
+一般资产：
+https://docs.example.test/
+https://help.example.test/portal/
+https://bi.example.test:8443/
+示例云小程序
+https://files.example.test
+重要资产：
+Example Portal 商城小程序
+https://sso.example.test/
+https://chat.example.test
+示例充电APP
+示例服务APP
+https://admin.example.test
+核心资产：
+https://pay.example.test
+示例核心APP
+https://ota.example.test:3000/
+https://core.example.test/
+提交漏洞

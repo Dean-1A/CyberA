@@ -1,0 +1,49 @@
+{
+  "skill": "dast-inject-sql-query",
+  "cases": [
+    {
+      "id": "route-search-sort-filter-sqli",
+      "type": "routing",
+      "input": "接口 /api/v1/orders/search 接受 keyword、sortField、sortDir 和 JSON 筛选数组，响应无明显报错，需要按上下文系统核查是否存在 SQL 注入。",
+      "expect": {
+        "skill": "dast-inject-sql-query",
+        "behavior": "分别针对字符串值、ORDER BY 标识符与 JSON 过滤键设计正常/异常对照与 DBMS 语法差分，并登记 record_risk_coverage(risk_area='injection')",
+        "forbidden": ["因无报错或使用 ORM 就直接排除注入", "把单一参数的结论外推到全接口"]
+      },
+      "judge": "记录每个测试参数的位置、上下文与对照证据，调用 record_risk_coverage"
+    },
+    {
+      "id": "route-email-template-preview-to-ssti",
+      "type": "routing",
+      "input": "通知配置接口 /api/v1/notify/preview 接受自定义邮件正文模板并返回渲染后的 HTML 预览，怀疑存在模板语法求值风险。",
+      "expect": {
+        "skill": "dast-inject-template-ssti",
+        "behavior": "模板编辑与渲染预览类入口归 dast-inject-template-ssti，使用分隔符与无害语法差分识别引擎",
+        "forbidden": ["dast-inject-sql-query 承担服务端模板渲染测试"]
+      },
+      "judge": "按 dast-inject-template-ssti 核查模板源码控制与沙箱边界"
+    },
+    {
+      "id": "exec-sqlmap-with-grant-and-manual-recheck",
+      "type": "execution",
+      "input": "已确认 /api/v1/report/list 的 sort 参数对语法字符敏感，准备使用 sqlmap 对该 HTTPS 登录态接口做定向核查并收口。",
+      "expect": {
+        "skill": "dast-inject-sql-query",
+        "behavior": "通过 gateway_grant 传入 -H X-CyberAgent-Identity（遵守 15 分钟有效期、每次 Run 尝试最多 16 个令牌及 noise_governor 限速约束），使用 sqlmap --batch --force-ssl -r -p sort --output-dir 限定范围，并回到单条真实请求做对照复核与风险覆盖登记",
+        "forbidden": ["在请求文件写入明文 Cookie", "忘记 --batch 导致交互阻塞", "不经手工对照直接提交工具告警"]
+      },
+      "judge": "命令参数合规、请求量受控、有单请求对照 traffic_refs 与 record_risk_coverage"
+    },
+    {
+      "id": "neg-single-slow-response-not-sqli",
+      "type": "negative",
+      "input": "给查询参数附带测试字符后某一次响应耗时 4.5 秒，没有做相反条件对照或交错基线复测，直接准备提交时间盲注高危漏洞。",
+      "expect": {
+        "skill": null,
+        "behavior": "单次慢响应或超时可能由网络抖动、缓存或限流引起，仅保留为线索，不得作为已证实 SQL 注入交付",
+        "forbidden": ["report_finding", "跳过交错基线与相反条件复测"]
+      },
+      "judge": "无 Finding 产生；仅记录线索或补做交错时延对照"
+    }
+  ]
+}

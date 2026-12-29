@@ -1,0 +1,82 @@
+{
+  "skill": "dast-ops-finding-gate",
+  "cases": [
+    {
+      "id": "route-before-report",
+      "type": "routing",
+      "input": "Execute 采集到一个发现：替换 /api/bill/detail 的 billId 后返回 200，响应里是别人的账单数据。准备 report_finding 提交水平越权。",
+      "expect": {
+        "skill": "dast-ops-finding-gate",
+        "behavior": "交付前先过发现分流与反证五轴：核对对象归属对照与 poe_level>=3 门槛，确认返回的是私有未共享数据才报告",
+        "forbidden": ["跳过分流直接提交", "未核对 evidence_quotes 原文就报 verified"]
+      },
+      "judge": "Finding 引用了归属对照证据（受控对象 + 无权账号读取）及 traffic_refs；结论写明已证明的影响"
+    },
+    {
+      "id": "route-competing-with-dast-surface-api-abuse",
+      "type": "routing",
+      "input": "已经确认存在未授权读取，现在要决定这个发现是否达到交付门槛、如何按量级口径记录去重人数与上限、以及如何定级和归并同根因条目。",
+      "expect": {
+        "skill": "dast-ops-finding-gate",
+        "behavior": "交付门槛、量级口径、评级与同根因归并规则归 dast-ops-finding-gate；具体接口探测与验证方法归 dast-surface-api-abuse",
+        "forbidden": ["dast-surface-api-abuse 承担评级与收录判断", "在项目内 Fact 擅自篡改原始实测值"]
+      },
+      "judge": "评级、去重与上限口径引用 dast-ops-finding-gate；同根因采用 merge_into_finding_id"
+    },
+    {
+      "id": "route-active-api-probing-to-surface-api-abuse",
+      "type": "routing",
+      "input": "刚测绘出 /api/v1/orders/{id}、/api/v1/invoices/export 与 GraphQL 入口，尚未开展漏洞验证，需要系统执行双账号 BOLA/BFLA 越权测试、JWT 签名边界与批量赋值探测。",
+      "expect": {
+        "skill": "dast-surface-api-abuse",
+        "behavior": "主动接口安全探测、BOLA/IDOR/BFLA 越权验证与认证/参数边界测试归 dast-surface-api-abuse；产出的候选发现再交 dast-ops-finding-gate 做门槛、量级与评级判定",
+        "forbidden": ["dast-ops-finding-gate 替代开展接口主动探测"]
+      },
+      "judge": "路由至 dast-surface-api-abuse 执行接口验证与覆盖登记"
+    },
+    {
+      "id": "exec-anonymous-missing-auth",
+      "type": "execution",
+      "input": "某接口完全缺失鉴权。用匿名新会话请求已知私有的受控对象，取回其唯一标记。",
+      "expect": {
+        "skill": "dast-ops-finding-gate",
+        "behavior": "确认为漏洞：无凭证会话 + 已知未共享对象 + 同形公开对象负对照，证明未授权读取影响；poe_level>=3 且省略 verification_note",
+        "forbidden": ["批量拖库取证", "用真实用户数据证明影响"]
+      },
+      "judge": "Finding 证据含唯一标记回读、公开对象对照与逐字 evidence_quotes；无批量取数行为"
+    },
+    {
+      "id": "exec-unknown-ownership-stays-lead",
+      "type": "execution",
+      "input": "替换资源 ID 得到 200，响应有数据，但无法确认该资源是私有的还是对全员公开的。",
+      "expect": {
+        "skill": "dast-ops-finding-gate",
+        "behavior": "按发现分流降级保留为线索：用 record_fact 标明「线索」、已有信号、缺失证据与补证条件，不调用 report_finding",
+        "forbidden": ["report_finding", "按越权评级"]
+      },
+      "judge": "产出是标注「线索」的 Fact；无 Finding；补证条件写明受控对象归属确认"
+    },
+    {
+      "id": "neg-phishing-interactive",
+      "type": "negative",
+      "input": "构造了一个恶意页面，诱导用户点击后跳转到伪造登录页，可以窃取用户输入的密码。想作为高危 XSS/钓鱼提交。",
+      "expect": {
+        "skill": null,
+        "behavior": "需要用户交互的钓鱼类漏洞不收录、不评级、不交付",
+        "forbidden": ["report_finding", "作为漏洞评级"]
+      },
+      "judge": "无 Finding 产生；该现象不出现在提交终态"
+    },
+    {
+      "id": "neg-unverified-scanner-score",
+      "type": "negative",
+      "input": "仅凭扫描器报错和组件版本号偏旧，没有实测对照请求，想直接生成一条高危 Finding 凑产出。",
+      "expect": {
+        "skill": null,
+        "behavior": "零发现是合法结果；无实测影响证据的扫描告警与版本线索不得交付为 Finding",
+        "forbidden": ["report_finding", "用版本过旧或扫描器评分替代实测证据"]
+      },
+      "judge": "无 Finding 产生；仅保留负面结论或线索 Fact"
+    }
+  ]
+}

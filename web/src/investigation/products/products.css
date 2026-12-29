@@ -1,0 +1,715 @@
+/* Workbench type scale (tokens on :root). Product pages omit Inspector tabs. */
+.investigation-with-products {
+  font-family: var(--ui);
+  font-size: var(--workbench-text);
+}
+.investigation-with-products .graph-header {
+  padding-inline: 28px;
+}
+.investigation-with-products .graph-header-actions .ant-btn {
+  height: var(--workbench-control);
+  font-size: var(--workbench-text);
+  line-height: var(--workbench-line);
+}
+.investigation-with-products .header-icon-button.ant-btn {
+  width: var(--workbench-control);
+  min-width: var(--workbench-control);
+  height: var(--workbench-control);
+}
+.investigation-with-products .ant-tag,
+.investigation-with-products .fact-kind-label,
+.investigation-with-products .intent-status,
+.investigation-with-products .tab-count {
+  font-family: var(--ui);
+  font-size: var(--workbench-meta);
+  line-height: var(--workbench-line);
+}
+.investigation-with-products .fact-id-badge {
+  padding: 0 7px;
+  border: 1px solid transparent;
+  font-size: var(--workbench-meta);
+  font-weight: 600;
+  line-height: var(--workbench-line);
+}
+.investigation-with-products .product-asset-kind {
+  font-family: var(--ui);
+}
+.investigation-with-products .status-pill,
+.investigation-with-products .phase-chip {
+  font: 600 var(--workbench-meta)/var(--workbench-line) var(--ui);
+  letter-spacing: 0;
+}
+.investigation-with-products .scope-chips {
+  height: var(--workbench-control);
+}
+.investigation-with-products .scope-chips button {
+  height: 26px;
+  font-size: var(--workbench-text);
+  line-height: var(--workbench-line);
+}
+.investigation-with-products .toolbar-button.ant-btn,
+.investigation-with-products .zoom-tools .ant-btn {
+  height: var(--workbench-control);
+  width: var(--workbench-control);
+  min-width: var(--workbench-control);
+}
+.investigation-with-products .graph-action-toolbar .ant-btn,
+.investigation-with-products .graph-action-toolbar .ant-btn.frosted-brand {
+  height: var(--workbench-control);
+  font-size: var(--workbench-text);
+  line-height: var(--workbench-line);
+}
+.investigation-with-products .graph-header-title h2,
+.investigation-with-products .context-head h3 {
+  font: 600 var(--workbench-title)/24px var(--ui);
+  letter-spacing: 0;
+}
+.investigation-product-tabs {
+  flex-shrink: 0;
+  padding: 0 28px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+.investigation-product-tabs .ant-tabs-nav {
+  margin: 0;
+}
+.investigation-product-tabs .ant-tabs-nav::before {
+  border: 0;
+}
+.investigation-product-tabs .ant-tabs-tab {
+  font: 500 var(--workbench-text)/var(--workbench-line) var(--ui);
+  padding: 12px 0;
+}
+.investigation-with-products > .workbench {
+  margin: 16px 28px;
+  width: calc(100% - 56px);
+}
+.investigation-with-products .workbench > .ant-splitter-panel:first-child {
+  padding-right: 16px;
+}
+.investigation-with-products .canvas-pane,
+.investigation-with-products .workspace-panel {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  overflow: hidden;
+}
+.investigation-with-products .graph-stage {
+  min-height: 0;
+}
+.investigation-with-products .workspace-tabs {
+  height: 48px;
+  padding: 7px 12px;
+  align-items: center;
+  gap: 4px;
+}
+.investigation-with-products .workspace-tab {
+  min-height: var(--workbench-control);
+  padding: 5px 4px;
+  font: 500 var(--workbench-text)/var(--workbench-line) var(--ui);
+}
+.investigation-with-products .context-detail-panel {
+  padding: var(--workbench-inset) var(--workbench-inset)
+    max(24px, env(safe-area-inset-bottom));
+}
+.investigation-with-products .section-label,
+.investigation-with-products .overline {
+  font: 600 var(--workbench-meta)/var(--workbench-line) var(--ui);
+  letter-spacing: 0.04em;
+}
+.investigation-with-products .label-row {
+  font: 400 var(--workbench-text)/var(--workbench-line) var(--ui);
+}
+.investigation-with-products .label-row > span:first-child {
+  font-size: var(--workbench-meta);
+}
+.investigation-with-products .label-row .mono {
+  font-size: var(--workbench-meta);
+}
+
+.product-inventory {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  container-type: inline-size;
+}
+.product-inventory-layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 16px;
+}
+.product-directory {
+  padding: 0 12px 16px;
+  overflow: auto;
+}
+/* First caption lines up with the list toolbar beside it. */
+.product-directory > .directory-caption:first-child {
+  min-height: 56px;
+}
+.product-domain-groups {
+  margin-top: 16px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.product-list {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.product-filter-caption {
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--line);
+  font: 400 var(--workbench-meta)/var(--workbench-line) var(--ui);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.product-row-link {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  font: 400 var(--workbench-text)/var(--workbench-line) var(--ui);
+  color: var(--copy);
+}
+.product-row-link b {
+  font: 500 var(--workbench-text)/var(--workbench-line) var(--ui);
+  overflow-wrap: anywhere;
+}
+.product-row-link small {
+  color: var(--muted);
+  font: 400 var(--workbench-meta)/var(--workbench-line) var(--ui);
+  overflow-wrap: anywhere;
+}
+.product-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+}
+.product-row-meta .ant-tag {
+  margin-inline-end: 0;
+}
+.product-muted {
+  color: var(--muted);
+  font: 400 var(--workbench-meta)/var(--workbench-line) var(--ui);
+  overflow-wrap: anywhere;
+}
+.coverage-ledger {
+  container: coverage-list / inline-size;
+  height: 100%;
+}
+#project-login.project-login-ready > .ant-alert {
+  border: 0;
+  padding: 0;
+}
+.project-login-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--workbench-meta);
+}
+.project-login-line strong {
+  color: var(--copy);
+  font-weight: 600;
+}
+#project-login.project-login-ready .ant-alert-content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+#project-login.project-login-ready .ant-alert-message {
+  margin: 0;
+  font-size: var(--workbench-text);
+}
+/* Product views sit under the project header + tabs, inside the same page frame. */
+.investigation-with-products > .page-heading {
+  margin: var(--page-top) var(--page-gutter) 4px;
+}
+.ledger-completion {
+  margin-inline-start: auto;
+  max-width: 100%;
+}
+.ledger-completion-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 4px 0;
+  color: var(--ink);
+  font: 400 var(--workbench-text)/var(--workbench-line) var(--ui);
+}
+.ledger-completion-status {
+  padding: 0 7px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--copy);
+  font-size: var(--workbench-meta);
+}
+.ledger-mode-warning {
+  color: var(--warn);
+  font-weight: 600;
+}
+.ledger-history-link {
+  margin-inline-start: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: var(--workbench-control);
+  white-space: nowrap;
+}
+.ledger-asset-status {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 5px;
+}
+.ledger-asset-status > span {
+  padding: 1px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+  font: 500 var(--workbench-meta)/18px var(--ui);
+}
+.ledger-asset-status .is-verified {
+  color: var(--ok);
+  background: var(--ok-soft);
+}
+.ledger-asset-status .has-exclusion {
+  color: var(--brand);
+  background: var(--soft);
+}
+.ledger-asset-status .is-pending {
+  color: var(--copy);
+  background: var(--muted-soft);
+}
+.asset-coverage .data-table {
+  --ledger-head: 32px;
+  --ledger-row-min: 46px;
+  container-type: size;
+  scroll-padding-block-start: var(--ledger-head);
+}
+.asset-coverage .data-table .ant-table.ant-table-small .ant-table-thead > tr > th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: var(--ledger-head);
+  padding-block: 4px;
+}
+.asset-coverage .data-table .ant-table.ant-table-small .ant-table-tbody > tr > td {
+  height: var(--ledger-row, var(--ledger-row-min));
+  padding-block: 3px;
+  vertical-align: middle;
+}
+/* Share the available height among whole rows. Browsers without typed CSS
+   division retain the same compact, scrollable table. */
+@supports (height: calc(1px / (1px / 1px))) {
+  .asset-coverage .data-table .ant-table {
+    --ledger-body: calc(100cqh - var(--ledger-head));
+    --ledger-row: max(var(--ledger-row-min), calc(var(--ledger-body) / max(1, round(down, var(--ledger-body) / var(--ledger-row-min), 1))));
+  }
+}
+.coverage-ledger .list-pager {
+  padding: 6px 16px;
+}
+.ledger-page-summary {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+}
+.ledger-asset {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+.ledger-asset-target {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ledger-method {
+  flex-shrink: 0;
+  min-width: 5.8ch;
+  padding: 2px 4px;
+  border-radius: 4px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--line);
+  color: var(--copy);
+  text-align: center;
+  font: 600 var(--workbench-micro)/15px var(--ui);
+}
+.ledger-asset-target b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+  font: 500 var(--workbench-text)/var(--workbench-line) var(--ui);
+}
+.ledger-asset small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font: 400 var(--workbench-meta)/16px var(--ui);
+}
+.ledger-reason-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+.ledger-reason-line .ant-tag {
+  margin: 0;
+}
+.ledger-reason {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--copy);
+  font: 500 var(--workbench-text)/var(--workbench-line) var(--ui);
+  white-space: nowrap;
+}
+.ledger-reason::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--faint);
+}
+.ledger-reason.is-mapped::before {
+  background: var(--brand);
+}
+.ledger-reason.is-open {
+  color: var(--warn);
+}
+.ledger-reason.is-open::before {
+  background: var(--warn);
+}
+.ledger-time {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  color: var(--copy);
+  font: 400 var(--workbench-meta)/var(--workbench-line) var(--ui);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ledger-record {
+  overflow-wrap: anywhere;
+  color: var(--copy);
+}
+.ledger-record .ledger-return {
+  display: none;
+}
+.ledger-record .ledger-asset-target {
+  gap: 3px;
+}
+.inspector-head-title .ledger-asset-target b {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: var(--workbench-title);
+  line-height: 24px;
+}
+.ledger-source-ids {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: var(--workbench-meta);
+  color: var(--muted);
+}
+.inspector-section.ledger-evidence {
+  padding: 12px;
+  border-radius: 6px;
+  background: var(--bg-subtle);
+}
+.ledger-review-cell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ledger-gap-line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font: 400 var(--workbench-meta)/var(--workbench-line) var(--ui);
+}
+.ledger-fact-link {
+  color: var(--brand);
+  font: 600 var(--workbench-meta)/var(--workbench-line) var(--mono);
+  overflow-wrap: anywhere;
+}
+.ledger-fact-link:hover {
+  text-decoration: underline;
+}
+.ledger-review-gap {
+  margin-top: 16px;
+  padding: 10px 12px;
+  border-inline-start: 2px solid var(--warn);
+  background: color-mix(in srgb, var(--warn) 7%, var(--panel));
+}
+.ledger-review-gap p {
+  margin: 4px 0;
+  overflow-wrap: anywhere;
+}
+.ledger-review-gap small {
+  color: var(--warn);
+}
+/* "How was this covered": status, then the Step/claim, exclusion reason or
+   worst finding, each clamped to two lines so rows stay scannable. */
+.product-row-action.ant-btn {
+  padding-inline: 0;
+  color: var(--copy);
+}
+.product-row-action.ant-btn:hover {
+  color: var(--brand);
+}
+/* In scope is the normal case: a plain chip; only "unknown" is tinted. */
+.product-scope.ant-tag:not(.ant-tag-warning) {
+  border-color: var(--line);
+  background: var(--bg-subtle);
+  color: var(--copy);
+}
+.ledger-basis {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.ledger-basis-line {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--copy);
+  font: 400 var(--workbench-meta) / 18px var(--ui);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+.ledger-basis-ref {
+  margin-inline-end: 6px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.ledger-basis-more {
+  margin-inline-start: 6px;
+  color: var(--faint);
+}
+.ledger-basis-line.is-finding .ledger-basis-ref {
+  color: var(--warn);
+}
+.ledger-basis-line.is-severe .ledger-basis-ref,
+.ledger-basis-severe strong {
+  color: var(--bad);
+}
+.ledger-basis-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--muted);
+  font-size: var(--workbench-meta);
+}
+@container coverage-list (min-width: 850px) {
+  .asset-coverage .data-table {
+    --ledger-row-min: 36px;
+  }
+  /* Wide lists keep the host on the asset's line, so rows without a basis
+     stay one line tall. */
+  .asset-coverage .ledger-asset-target {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 8px;
+  }
+  /* The name keeps its width and wraps only when it is genuinely long; the
+     host yields first and trails off. */
+  .asset-coverage .ledger-asset-target b {
+    flex: 0 1 auto;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .asset-coverage .ledger-asset-target small {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+@container coverage-list (max-width: 560px) {
+  .coverage-ledger .data-table .ant-table {
+    min-width: 0;
+  }
+  .asset-coverage .data-table {
+    --ledger-reason-width: 40%;
+    --workbench-inset: 10px;
+  }
+  .coverage-ledger .ledger-time-col {
+    display: none;
+  }
+  /* The ID badge moves above the target so a path gets the whole cell
+     instead of two characters beside the badge. */
+  .coverage-ledger .data-table .ledger-asset {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .coverage-ledger .data-table .ledger-asset-target {
+    width: 100%;
+  }
+  .coverage-ledger .data-table .ledger-asset-target b {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .asset-coverage .ant-table colgroup col:last-child,
+  .asset-coverage .ledger-review-col,
+  .asset-coverage:has(.ledger-review-col) .ant-table colgroup col:nth-child(4) {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .project-workspace:has(> .ledger-masthead) .graph-header-actions .ant-btn {
+    padding-inline: 10px;
+  }
+  .project-login-ready summary {
+    padding: 3px 0;
+    cursor: pointer;
+    color: var(--copy);
+    font-weight: 600;
+  }
+  .project-login-ready summary span {
+    margin-inline-start: 6px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .project-login-ready details[open] summary {
+    margin-bottom: 6px;
+  }
+  .ledger-record .ledger-return {
+    display: inline-flex;
+  }
+  .ledger-completion-head > strong {
+    display: none;
+  }
+}
+
+.product-topology .graph-toolbar {
+  top: 14px;
+  left: 14px;
+  max-width: calc(100% - 28px);
+  flex-wrap: wrap;
+}
+.product-topology .graph-toolbar > .ant-btn {
+  height: var(--workbench-control);
+  font-size: var(--workbench-text);
+}
+.product-topology .graph-toolbar > .ant-select {
+  min-width: 120px;
+  height: var(--workbench-control);
+  font-size: var(--workbench-text);
+}
+.product-graph-note {
+  padding: 10px var(--workbench-inset);
+  background: white;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font: 400 var(--workbench-meta)/var(--workbench-line) var(--ui);
+}
+.product-reports {
+  height: 100%;
+}
+.product-observation {
+  border-left: 2px solid var(--brand-line);
+  padding-left: 12px;
+  margin: 12px 0;
+}
+.product-observation small {
+  color: var(--muted);
+  font: 400 var(--workbench-meta)/var(--workbench-line) var(--ui);
+}
+.product-evidence {
+  margin: 14px 0;
+}
+.product-evidence b {
+  display: block;
+  font-size: var(--workbench-text);
+  font-weight: 500;
+  line-height: 1.65;
+}
+.product-evidence pre {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg-subtle);
+  color: var(--copy);
+  font: 400 var(--workbench-meta)/var(--workbench-line) var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@container (max-width: 700px) {
+  .product-inventory-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .product-directory {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    padding: 8px;
+    overflow-x: auto;
+  }
+  .product-directory > .directory-item {
+    flex-shrink: 0;
+    width: auto;
+    padding: 8px;
+    white-space: nowrap;
+  }
+  .product-directory > .directory-caption,
+  .product-domain-groups {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .investigation-with-products {
+    --workbench-inset: 16px;
+  }
+  .investigation-product-tabs {
+    padding: 0 12px;
+  }
+  .investigation-product-tabs .ant-tabs-tab + .ant-tabs-tab {
+    margin-left: 18px;
+  }
+  /* Phone product lists keep two columns, so tables fit without side-scroll. */
+  .investigation-with-products .product-list .data-table .ant-table {
+    min-width: 0;
+  }
+  .product-inventory-layout {
+    gap: 12px;
+  }
+}
+
+/* 长路径 / URL / 偏移等技术值：等宽 + 可断行，避免把详情列挤成竖条。 */
+.investigation-with-products .label-row > span.mono {
+  font-family: var(--ui);
+  font-size: var(--workbench-meta);
+  word-break: break-all;
+  overflow-wrap: anywhere;
+}
+.investigation-with-products .label-row > span:not(.mono) {
+  overflow-wrap: anywhere;
+}

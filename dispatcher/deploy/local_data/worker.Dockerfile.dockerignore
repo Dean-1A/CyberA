@@ -1,0 +1,24 @@
+# Include only the browser adapter files. The dast-recon-api-mapping dependency manifests
+# come from the `skills` named build context (../container).
+# Never send VCS, caches, credentials or unrelated workspace files to Docker.
+**
+!deploy/
+!deploy/local_data/
+!deploy/local_data/cli-capabilities.mjs
+!deploy/local_data/browser/
+!deploy/local_data/browser/package.json
+!deploy/local_data/browser/package-lock.json
+!deploy/local_data/browser/patch-betterwright.mjs
+!deploy/local_data/browser/extension.mjs
+!deploy/local_data/browser/browser-identity.mjs
+!deploy/local_data/browser/shared-extension.mjs
+!deploy/local_data/browser/session-extension.mjs
+!deploy/local_data/browser/identity-sessions.mjs
+!deploy/local_data/browser/trusted-state.mjs
+!deploy/local_data/browser/desktop-launch.mjs
+!deploy/local_data/browser/native-tools.mjs
+!deploy/local_data/browser/browser-service-protocol.mjs
+!deploy/local_data/browser/browser-service-core.mjs
+!deploy/local_data/browser/browser-service-backend.mjs
+!deploy/local_data/browser/browser-service-server.mjs
+!deploy/local_data/browser/browser-service-client.mjs

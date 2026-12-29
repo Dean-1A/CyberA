@@ -1,0 +1,65 @@
+/* Directory lists in the shell sidebar and in project panels share one look. */
+.directory-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 10px;
+  color: var(--muted);
+  font: 500 var(--workbench-meta) / var(--workbench-line) var(--ui);
+}
+.directory-caption > span + span {
+  color: var(--faint);
+  font-weight: 400;
+}
+.directory-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 34px;
+  margin: 2px 0;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--copy);
+  font: 400 var(--workbench-text) / var(--workbench-line) var(--ui);
+  text-align: left;
+  cursor: pointer;
+}
+.directory-item > .anticon {
+  flex-shrink: 0;
+  color: var(--faint);
+  font-size: 13px;
+}
+.directory-item-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The count sits right after its label, so it reads as part of the item. */
+.directory-item-count {
+  flex-shrink: 0;
+  margin-left: 2px;
+  color: var(--faint);
+  font: 500 var(--workbench-micro) / 18px var(--ui);
+  font-variant-numeric: tabular-nums;
+}
+.directory-item:hover {
+  background: var(--bg-hover);
+  color: var(--ink);
+}
+.directory-item.is-active,
+.directory-item.is-active > .anticon,
+.directory-item.is-active .directory-item-count {
+  color: var(--brand);
+}
+.directory-item.is-active {
+  background: var(--soft);
+}
+.directory-item:focus-visible {
+  outline-offset: -2px;
+}

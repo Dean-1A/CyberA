@@ -1,0 +1,54 @@
+# Private incidents, local study notes, and non-public attachments.
+/attack-review.html
+/.local/
+/docs/frontend-prototype.html
+real-cases/
+real_cases/
+private-cases/
+真实案例/
+真实攻防案例/
+
+# Local credentials, secrets, and runtime state.
+/cyber-agent/
+.env
+.env.local
+*.env
+*.env.bak*
+!*.env.example
+/deploy/local/*.env
+/deploy/local/*.env.bak*
+/deploy/local/gateway-identity.token
+.secrets/
+*.login.key
+.docker-config
+datas/
+data/
+artifacts/
+
+# Python virtual environments, caches, and packaging outputs.
+.venv/
+.uv-cache/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+
+# Frontend dependencies and test outputs.
+node_modules/
+/web/dist/
+/web/playwright-report/
+/web/test-results/
+/web/report-viewer/dist/
+
+# Local agent working notes and OS metadata.
+.pi/
+.agents/
+.local-deployment/
+plans/
+PLAN.md
+PLAN-*.md
+PLAN-*.html
+.DS_Store

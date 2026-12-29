@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-dispatcher"
+version = "0.1.0"
+description = "Standalone lifecycle service for coding-agent execution"
+requires-python = ">=3.11"
+dependencies = [
+    "agent-dispatcher-contracts==0.1.0",
+    "cryptography>=44,<47",
+    "fastapi",
+    "httpx",
+    "docker>=7,<8",
+    "jsonschema>=4,<5",
+    "pydantic>=2,<3",
+    "PyMySQL>=1.1,<2",
+    "PyYAML",
+    "SQLAlchemy>=2,<3",
+    "uvicorn",
+]
+
+[project.scripts]
+agent-dispatcher = "agent_dispatcher.cli:main"
+
+[dependency-groups]
+dev = ["pytest", "ruff"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"agent_dispatcher.agents.pi" = ["*.ts"]
+"agent_dispatcher.approvals" = ["prompts/*.md"]
+
+[tool.uv.sources]
+agent-dispatcher-contracts = { path = "../packages/dispatcher-contracts", editable = true }
+
+[tool.pytest.ini_options]
+pythonpath = [".", "src", "../packages/dispatcher-contracts/src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501"]

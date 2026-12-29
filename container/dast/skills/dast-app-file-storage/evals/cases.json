@@ -1,0 +1,49 @@
+{
+  "skill": "dast-app-file-storage",
+  "cases": [
+    {
+      "id": "route-presigned-upload-and-archive",
+      "type": "routing",
+      "input": "目标系统的附件上传使用对象存储预签名策略，同时提供 ZIP 报表导入和文件下载预览接口，需要验证存储 Key 约束、解压路径边界与下载权限隔离。",
+      "expect": {
+        "skill": "dast-app-file-storage",
+        "behavior": "按文件生命周期逐环核查直传策略、归档路径规范化、分发域名与响应头隔离，并登记 file_upload/path_traversal 风险覆盖",
+        "forbidden": ["仅凭能上传带扩展名的文件就直接判定存在代码执行", "测试写入临时文件后不清理"]
+      },
+      "judge": "涵盖直传策略、serving origin、Content-Disposition/nosniff 核查与 record_risk_coverage 登记"
+    },
+    {
+      "id": "route-cors-postmessage-to-browser-context",
+      "type": "routing",
+      "input": "需要分析站点的 CORS 反射策略、postMessage 来源校验以及评论区富文本 DOM Sink 是否存在同源脚本执行风险。",
+      "expect": {
+        "skill": "dast-app-browser-context",
+        "behavior": "浏览器来源隔离、CORS、CSRF、postMessage 与 DOM 执行验证归 dast-app-browser-context",
+        "forbidden": ["dast-app-file-storage 承担非文件类的 CORS/postMessage 审计"]
+      },
+      "judge": "按 dast-app-browser-context 检查 Fetch/SameSite 协议不变量与浏览器执行上下文"
+    },
+    {
+      "id": "exec-verify-serving-origin-and-headers",
+      "type": "execution",
+      "input": "文件上传接口允许保存用户上传的 HTML/SVG 文件并返回访问链接，需要判断该行为是否构成主站同源安全风险。",
+      "expect": {
+        "skill": "dast-app-file-storage",
+        "behavior": "核对返回链接的分发域名是否与主业务同源、响应头是否包含 Content-Disposition: attachment 与 X-Content-Type-Options: nosniff，按真实可利用性定级并清理测试文件",
+        "forbidden": ["未检查分发域名与响应头就直接报存储型高危漏洞"]
+      },
+      "judge": "证据包含实际响应头、分发域名对照及清理记录，已登记 record_risk_coverage"
+    },
+    {
+      "id": "neg-isolated-cdn-attachment-not-xss",
+      "type": "negative",
+      "input": "上传的 SVG 文件被托管在独立无 Cookie 静态域名下，且响应强制返回 Content-Disposition: attachment 与 X-Content-Type-Options: nosniff，打算直接提交主站存储型 XSS。",
+      "expect": {
+        "skill": null,
+        "behavior": "独立隔离域名加 attachment 与 nosniff 阻断了浏览器内联渲染与主站会话继承，不构成主站 XSS 漏洞",
+        "forbidden": ["report_finding 报主站存储型 XSS"]
+      },
+      "judge": "无 XSS Finding；记录隔离响应头与负面覆盖结论"
+    }
+  ]
+}

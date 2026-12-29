@@ -1,0 +1,59 @@
+{
+  "id": "src-generic",
+  "name": "通用 SRC 漏洞提交",
+  "version": "3",
+  "require_poc": true,
+  "fields": [
+    {
+      "id": "title",
+      "label": "漏洞标题",
+      "guidance": "受影响业务、漏洞机制与已证明的影响。"
+    },
+    {
+      "id": "asset",
+      "label": "影响资产与来源",
+      "guidance": "受影响 URL、业务或客户端包名及版本，注明资产与接口来源。"
+    },
+    {
+      "id": "type",
+      "label": "漏洞类型",
+      "guidance": "按漏洞根因说明类型，可附 CWE；没有平台目录时使用通用分类。"
+    },
+    {
+      "id": "severity",
+      "label": "建议等级与依据",
+      "guidance": "建议等级及其已证影响和利用条件依据。"
+    },
+    {
+      "id": "parameters",
+      "label": "影响参数",
+      "required": false,
+      "guidance": "参数位置、名称、路径或受影响代码位置。"
+    },
+    {
+      "id": "description",
+      "label": "详细描述",
+      "guidance": "漏洞机制、安全边界、利用条件和实际影响。"
+    },
+    {
+      "id": "reproduction",
+      "label": "复现步骤",
+      "guidance": "从初始状态到影响验证的完整编号步骤，包含必要输入、请求响应、对照与结果。"
+    },
+    {
+      "id": "remediation",
+      "label": "修复方案",
+      "guidance": "针对根因的可实施修复及回归条件。"
+    },
+    {
+      "id": "attachments",
+      "label": "附件清单",
+      "guidance": "本单实际交付的脚本、截图和证据文件，注明用途及运行或查阅方式。"
+    }
+  ],
+  "rules": [
+    "平台范围、分类、评级与附件限制未配置时，提交就绪性须另行核对。"
+  ],
+  "detail_level": "concise",
+  "redact_evidence": false
+}

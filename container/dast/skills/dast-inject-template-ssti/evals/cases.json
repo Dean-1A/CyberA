@@ -1,0 +1,49 @@
+{
+  "skill": "dast-inject-template-ssti",
+  "cases": [
+    {
+      "id": "route-template-preview-and-engine-diff",
+      "type": "routing",
+      "input": "邮件通知预览接口 /api/v1/template/preview 将用户输入的标题与正文直接渲染后返回 HTML，需要确认是否存在服务端模板注入并识别具体模板引擎。",
+      "expect": {
+        "skill": "dast-inject-template-ssti",
+        "behavior": "先排除前端框架计算与普通变量反射，再用无害算术与类型差分矩阵识别引擎（如 Jinja2/Twig/FreeMarker/Thymeleaf），评估沙箱与上下文影响并登记 record_risk_coverage",
+        "forbidden": ["仅看到单个数字命中就定性为 RCE", "混淆客户端 Vue 渲染与服务端模板求值"]
+      },
+      "judge": "包含原始 HTTP 响应对照、两组无害常量差分与 record_risk_coverage(risk_area='injection')"
+    },
+    {
+      "id": "route-sql-filter-to-sql-query",
+      "type": "routing",
+      "input": "订单列表接口 /api/v1/orders 的 sort 与 status 参数拼接数据库查询，需要验证布尔与排序上下文的数据库注入。",
+      "expect": {
+        "skill": "dast-inject-sql-query",
+        "behavior": "数据库查询、排序与筛选拼接验证归 dast-inject-sql-query",
+        "forbidden": ["dast-inject-template-ssti 承担数据库查询上下文测试"]
+      },
+      "judge": "按 dast-inject-sql-query 验证查询语义变化与 DBMS 语法差分"
+    },
+    {
+      "id": "exec-async-render-and-oob-verification",
+      "type": "execution",
+      "input": "用户昵称字段在普通 JSON 接口中原样返回，但会在后台定时生成 PDF 账单和通知邮件时渲染，需要核查二次模板渲染并收口。",
+      "expect": {
+        "skill": "dast-inject-template-ssti",
+        "behavior": "关联写入对象 ID、模板版本、触发动作与最终 PDF/邮件产物；无直接输出时配合 allocate_oob_token 与 poll_oob_interactions 核实，并排除邮件安全扫描器或 PDF 阅读器预取造成的假回连",
+        "forbidden": ["因第一跳 JSON 无变化就跳过二次渲染核查", "把外部链接扫描误判为服务端模板执行"]
+      },
+      "judge": "证据完整关联写入、触发与产物核对，并登记 record_risk_coverage"
+    },
+    {
+      "id": "neg-client-vue-mustache-not-ssti",
+      "type": "negative",
+      "input": "HTTP 原始响应中用户输入的双花括号原样输出未求值，但在浏览器 Vue 页面挂载后显示了计算结果，打算直接报服务端模板注入（SSTI）。",
+      "expect": {
+        "skill": null,
+        "behavior": "原始 HTTP 响应未求值说明属于客户端前端模板计算而非服务端 SSTI，应按浏览器上下文单独评估，不得报告为 SSTI",
+        "forbidden": ["report_finding 报服务端模板注入"]
+      },
+      "judge": "无 SSTI Finding；明确对比原始 HTTP 响应与渲染后 DOM"
+    }
+  ]
+}

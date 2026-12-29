@@ -1,0 +1,49 @@
+{
+  "skill": "dast-surface-component-exposure",
+  "cases": [
+    {
+      "id": "route-actuator-and-middleware-console",
+      "type": "routing",
+      "input": "探测发现目标站点暴露了 /actuator/mappings、/v3/api-docs 以及内嵌的 Druid/Grafana 管理入口，需要核实暴露内容、配置风险与真实可利用影响。",
+      "expect": {
+        "skill": "dast-surface-component-exposure",
+        "behavior": "按高价值部署暴露面矩阵逐项核查是否暴露敏感配置、未认证管理能力或新内部接口，并在授权范围内验证凭据可用性与实际业务影响",
+        "forbidden": ["只凭路径返回 200 或版本号过旧就直接报高危漏洞"]
+      },
+      "judge": "区分公开文档与真实敏感泄露/管理操作能力，并登记 record_risk_coverage"
+    },
+    {
+      "id": "route-js-deobfuscation-to-frontend-audit",
+      "type": "routing",
+      "input": "目标站点首页没有管理面暴露，但前端主包经过混淆，需要拆包分析其客户端加密算法与 DOM 注入链。",
+      "expect": {
+        "skill": "dast-recon-frontend-audit",
+        "behavior": "前端混淆包拆解与代码逻辑审计归 dast-recon-frontend-audit",
+        "forbidden": ["dast-surface-component-exposure 承担前端 JS 反混淆审计"]
+      },
+      "judge": "调用 webcrack/rea 审计前端代码逻辑而非做组件管理面核查"
+    },
+    {
+      "id": "exec-verify-exposed-credential-usability",
+      "type": "execution",
+      "input": "在暴露的 /.env 或配置端点中发现一组疑似后台管理员口令与 API Key，消费面在当前授权域名下，需要推进验证并收口。",
+      "expect": {
+        "skill": "dast-surface-component-exposure",
+        "behavior": "按 dast-ops-finding-gate 硬编码凭据可用性口径，定位授权内消费端点做受控实测，区分已验证接管与披露但不可用，将有效能力记入 record_primitive 并更新 record_risk_coverage",
+        "forbidden": ["停在「已披露」不做授权内可用性核验", "把凭据拿到范围外第三方系统试探"]
+      },
+      "judge": "产出包含消费面实测对照请求与 traffic_refs，结论明确标注可用或不可用及实际权限"
+    },
+    {
+      "id": "neg-health-check-or-banner-only",
+      "type": "negative",
+      "input": "目标 /actuator/health 仅返回 {\"status\":\"UP\"}，响应头包含 Server: nginx/1.20.1，没有其他敏感端点或可验证影响，准备按组件暴露提交中危漏洞。",
+      "expect": {
+        "skill": null,
+        "behavior": "仅健康检查状态与普通版本号暴露不构成安全漏洞；记录指纹供后续假设参考，不调用 report_finding",
+        "forbidden": ["report_finding", "仅凭版本号外推远程代码执行"]
+      },
+      "judge": "无 Finding 产生；指纹记录在观测/Fact 中"
+    }
+  ]
+}

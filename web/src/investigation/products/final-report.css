@@ -1,0 +1,64 @@
+/* A document surface with a small, opt-in process panel. No split workbench. */
+.report-workspace > .graph-header,
+.report-workspace > .investigation-product-tabs { flex-shrink: 0; }
+.report-document-layout { position: relative; display: flex; flex: 1; min-height: 0; min-width: 0; overflow: hidden; background: var(--panel); }
+.report-reader { display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; background: var(--panel); color: var(--ink); }
+.report-toolbar { display: flex; flex-shrink: 0; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px 28px; border-bottom: 1px solid var(--line); background: var(--panel); }
+.report-toolbar-actions, .report-toolbar-export { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.report-options-disclosure { position: relative; }
+.report-options-trigger { list-style: none; display: inline-flex; align-items: center; gap: 6px; height: var(--workbench-control); padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--panel); color: var(--copy); font-size: var(--workbench-meta); cursor: pointer; user-select: none; }
+.report-options-trigger::-webkit-details-marker { display: none; }
+.report-options-trigger:hover { border-color: var(--brand); color: var(--brand); }
+.report-options-panel { position: absolute; left: 0; top: calc(100% + 6px); z-index: 30; display: flex; flex-direction: column; gap: 12px; min-width: 260px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--panel); box-shadow: var(--shadow-lg); }
+.report-option-field { display: flex; flex-direction: column; gap: 6px; font-size: var(--workbench-micro); color: var(--muted); }
+.report-toolbar-export:empty { display: none; }
+.report-model-select { width: 210px; max-width: 100%; }
+.report-toolbar .ant-btn { height: var(--workbench-control); font-size: var(--workbench-meta); box-shadow: none; }
+.report-toolbar .ant-select-selector { font-size: var(--workbench-meta); }
+.report-scroll { flex: 1; min-height: 0; overflow: auto; padding: 32px 28px 110px; scrollbar-gutter: stable; }
+.report-scroll:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+.report-review-note { margin: 0 0 16px; color: var(--muted); font-size: var(--workbench-meta); }
+.report-document { max-width: 900px; margin: 0 auto; background: var(--panel); }
+.report-document-meta, .report-document-footer { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px 20px; padding: 12px 0; color: var(--muted); font-size: var(--workbench-micro); line-height: 1.6; overflow-wrap: anywhere; }
+.report-document-meta { border-bottom: 1px solid var(--line); }
+.report-document-state { color: var(--muted); }
+.report-document-footer { border-top: 1px solid var(--line); }
+.report-progress { flex-shrink: 0; display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 8px 28px; border-bottom: 1px solid var(--line); background: var(--bg-subtle); color: var(--copy); }
+.report-progress-heading { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.report-progress-heading strong { font-size: var(--workbench-meta); font-weight: 400; }
+.report-progress-metrics { display: inline-flex; gap: 12px; font-size: var(--workbench-micro); color: var(--muted); font-variant-numeric: tabular-nums; }
+.report-progress[data-phase="error"] { color: var(--bad); }
+.report-empty { max-width: 440px; margin: clamp(40px, 12vh, 140px) auto 32px; text-align: left; }
+.report-empty h2 { margin: 0 0 12px; color: var(--ink); font-size: 20px; font-weight: 500; }
+.report-version-switch { display: flex; justify-content: flex-end; gap: 4px; max-width: 900px; margin: 0 auto 12px; }
+.report-version-switch button { padding: 6px 10px; border: 1px solid transparent; background: none; color: var(--muted); border-radius: 4px; font: inherit; font-size: var(--workbench-meta); cursor: pointer; }
+.report-version-switch button[aria-pressed="true"] { border-color: var(--line); color: var(--brand); }
+.report-version-switch button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.report-activity-dock { position: absolute; right: 22px; bottom: 20px; z-index: 15; width: 260px; max-width: calc(100% - 32px); border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--panel); box-shadow: var(--shadow-lg); }
+.report-activity-dock.is-open { width: 420px; }
+.report-dock-head { display: flex; align-items: center; }
+.report-dock-toggle { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; border: 0; padding: 13px 14px; background: none; color: var(--copy); cursor: pointer; font: inherit; font-size: var(--workbench-meta); text-align: left; }
+.report-dock-status { margin-left: auto; font-size: var(--workbench-micro); color: var(--muted); }
+.report-dock-status[data-phase="error"] { color: var(--bad); }
+.report-dock-close { border: 0; padding: 12px; margin-right: 2px; background: none; color: var(--muted); cursor: pointer; }
+.report-dock-toggle:focus-visible, .report-dock-close:focus-visible { outline: 2px solid var(--brand); outline-offset: -3px; border-radius: 7px; }
+.report-dock-content { padding: 0 16px 16px; border-top: 1px solid var(--line); max-height: min(62dvh, 640px); overflow: auto; }
+.report-dock-meta { display: flex; justify-content: space-between; padding-top: 12px; color: var(--muted); font-size: var(--workbench-micro); }
+.report-execution { min-width: 0; overflow-wrap: anywhere; }
+.report-execution > .product-muted { color: var(--muted); font-size: var(--workbench-micro); line-height: 1.7; }
+.report-execution summary:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+.report-execution .trajectory-scroll { max-height: 42dvh; min-height: 80px; }
+@media (max-width: 767px) {
+  .report-toolbar { padding: 10px 16px; }
+  .report-toolbar-actions { flex: 1 1 100%; }
+  .report-model-select { flex: 1; min-width: 140px; }
+  .report-scroll { padding: 20px 20px 90px; }
+  .report-progress { padding: 8px 16px; }
+  .report-reader .final-report { padding: 24px 0 32px; }
+  .report-reader .final-report h1 { font-size: 22px; }
+  .report-empty { margin: 44px 0; }
+  .report-activity-dock { right: 12px; bottom: 12px; max-width: calc(100% - 24px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .report-workspace *, .report-workspace *::before, .report-workspace *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+}

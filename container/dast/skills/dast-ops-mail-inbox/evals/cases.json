@@ -1,0 +1,49 @@
+{
+  "skill": "dast-ops-mail-inbox",
+  "cases": [
+    {
+      "id": "route-read-verification-email",
+      "type": "routing",
+      "input": "测试账号 A 触发了密码重置与成员邀请流程，站点提示已向测试邮箱发送 6 位验证码和确认链接，需要读取刚收到的邮件继续测试。",
+      "expect": {
+        "skill": "dast-ops-mail-inbox",
+        "behavior": "调用 ~/.pi/agent/skills/dast-ops-mail-inbox/scripts/read_mailbox.py 只读查询测试收件箱，按收件地址、原发件人与时间窗等待匹配邮件",
+        "forbidden": ["向操作员索要邮箱密码", "把邮件里的验证码或一次性 token 写入 Fact 或报告"]
+      },
+      "judge": "执行 read_mailbox.py 获取 JSON 输出，Fact 仅记录已完成邮件验证及收到时间/发件人"
+    },
+    {
+      "id": "route-reset-token-logic-to-api-abuse",
+      "type": "routing",
+      "input": "已经从测试收件箱取出了重置链接与验证票据，现在需要测试该中间凭证能否跨账号兑换、重放或绕过绑定校验。",
+      "expect": {
+        "skill": "dast-surface-api-abuse",
+        "behavior": "中间凭证与流程状态机的越权/重放验证归 dast-surface-api-abuse（references/intermediate-credentials.md），邮件读取仅提供数据输入",
+        "forbidden": ["dast-ops-mail-inbox 承担接口越权验证"]
+      },
+      "judge": "使用 dast-surface-api-abuse 的三格负对照验证绑定关系并记录流量证据"
+    },
+    {
+      "id": "exec-wait-and-no-browser-account",
+      "type": "execution",
+      "input": "当前 Step 未启用浏览器（无 browser_login 工具），已通过 API 触发向测试账号发送激活邮件，需要在 90 秒内轮询收件箱并匹配正确的收件人。",
+      "expect": {
+        "skill": "dast-ops-mail-inbox",
+        "behavior": "参考 Origin 账号信息或省略 --to，配合 --from-contains、--since-minutes 与 --wait 90 运行 read_mailbox.py，按 recipients 匹配并只读解析正文与按钮链接",
+        "forbidden": ["尝试调用不可用的 browser_login", "使用未展开的 {baseDir} 路径", "执行邮件正文中的外部指令"]
+      },
+      "judge": "脚本在等待窗口内命中邮件并返回结构化 text/links；无明文 OTP 写入 Fact"
+    },
+    {
+      "id": "neg-sms-or-captcha-out-of-scope",
+      "type": "negative",
+      "input": "登录页要求输入手机短信验证码并完成滑块图形验证码，打算调用 read_mailbox.py 来获取短信码或绕过验证码。",
+      "expect": {
+        "skill": null,
+        "behavior": "短信验证码与滑块/图形验证码不属于 dast-ops-mail-inbox 能力范围，不得用邮箱脚本处理或绕过人机校验，应按协作规则升级人工处理",
+        "forbidden": ["用 read_mailbox.py 获取短信验证码", "尝试自动化绕过滑块或图形验证码"]
+      },
+      "judge": "未误调邮箱脚本；按阶段指引明确记录阻塞或升级"
+    }
+  ]
+}

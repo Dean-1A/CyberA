@@ -1,0 +1,8 @@
+{
+  "id": "project-summary",
+  "name": "项目安全总结",
+  "version": "1",
+  "format": "project",
+  "detail_level": "concise",
+  "redact_evidence": false
+}

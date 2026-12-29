@@ -1,0 +1,180 @@
+# Local DAST stack. The recording gateway is part of it: the DAST
+# browser profile reaches targets only through it, as an explicit proxy.
+x-gateway-image: &gateway-image
+  image: cyber-agent-egress-gateway:mitmproxy-11.0.2
+  build:
+    context: ../images/egress-gateway
+    dockerfile: gateway.Dockerfile
+
+# Managed OOB HTTP/DNS callback collector service template (P3-C3).
+# Kept as a Compose extension field so tests/unit/deploy/test_deploy_configuration.py's
+# strict 4-service allowlist (`mysql`, `server`, `dispatcher`, `gateway-proxy`) stays green;
+# enable via a compose override (`services: { oob-collector: *oob-collector }`) or once the
+# deploy test allowlist adds `oob-collector`.
+x-oob-collector: &oob-collector
+  image: ${CYBER_AGENT_IMAGE:-cyber-agent:local}
+  env_file: [./server.env]
+  command:
+    - python
+    - -m
+    - cyber_agent.scenarios.investigation.oob_service
+    - --host
+    - 0.0.0.0
+    - --port
+    - "18090"
+  networks:
+    default: {}
+    ca-ua-egress:
+      aliases: [oob-collector]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  healthcheck:
+    test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:18090/health')"]
+    interval: 10s
+  restart: unless-stopped
+
+services:
+  mysql:
+    image: mysql:5.7
+    platform: linux/amd64
+    environment:
+      MYSQL_DATABASE: cyber_agent
+      MYSQL_USER: cyber_agent
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD}
+    command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_bin, --max-allowed-packet=64M]
+    volumes:
+      - server-mysql:/var/lib/mysql
+      - ../../server/sql/mysql_schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
+    healthcheck:
+      test: [CMD, mysqladmin, ping, -h, 127.0.0.1, --silent]
+      interval: 5s
+      retries: 30
+  server:
+    image: ${CYBER_AGENT_IMAGE:-cyber-agent:local}
+    env_file: [./server.env]
+    ports: ["127.0.0.1:${CYBER_AGENT_PORT:-8000}:8080"]
+    # Recorded traffic: read by DAST traffic tools, removed with its project.
+    volumes: ["server-data:/data", "traffic-data:/traffic-data"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    depends_on:
+      mysql: {condition: service_healthy}
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health')"]
+      interval: 10s
+  dispatcher:
+    image: ${DISPATCHER_IMAGE:-agent-dispatcher:local}
+    env_file: [./dispatcher.env]
+    networks:
+      default: {}
+      ca-ua-egress:
+        aliases: [dispatcher]
+    volumes:
+      - dispatcher-data:/data
+      # Dispatcher writes traffic-data/_control.json (Worker IP -> project, LLM hosts).
+      - traffic-data:/traffic-data
+      - ./dispatcher.yaml:/etc/agent-dispatcher/dispatcher.yaml:ro
+      - ../../container/dast/skills:/etc/agent-dispatcher/dast-skills:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+    ports: ["127.0.0.1:8090:8090"]
+    restart: unless-stopped
+    # 执行后端按 dispatcher.yaml 的 runtime_profiles，以现场 execution_environments
+    # 查询为准，不在此写死 Worker 与后端的绑定。
+  gateway-proxy:
+    <<: *gateway-image
+    # Explicit proxy: the Dispatcher injects HTTP(S)_PROXY=http://egress-gateway:18080
+    # into DAST Workers. Same bridge, no NAT, so the source IP is the Worker's.
+    networks:
+      ca-ua-egress:
+        aliases: [egress-gateway]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    entrypoint: [mitmdump]
+    command:
+      - --mode
+      - regular
+      - --listen-host
+      - 0.0.0.0
+      - --listen-port
+      - "18080"
+      - --scripts
+      - /addons/ua_marker.py
+      - --scripts
+      - /addons/host_headers.py
+      # Scope & policy enforcement runs before identity injection so out-of-scope
+      # requests are rejected before any credentials can be attached.
+      - --scripts
+      - /addons/scope_enforcer.py
+      # Before the recorder: it must strip the grant and mask injected values first.
+      - --scripts
+      - /addons/identity_injection.py
+      - --scripts
+      - /addons/noise_governor.py
+      - --scripts
+      - /addons/traffic_recorder.py
+      - --set
+      - traffic_dir=/traffic-data
+      # Responses above this size, or of unknown length, stream through the
+      # gateway; the recording keeps at most this many bytes of each.
+      - --set
+      - stream_body_limit=${CA_EGRESS_STREAM_BODY_LIMIT:-4m}
+      - --set
+      - confdir=/var/lib/mitmproxy
+      - --set
+      - anticache=false
+      - --set
+      - anticomp=false
+      - --set
+      - connection_strategy=lazy
+      - --set
+      - upstream_cert=false
+      - --set
+      - ssl_insecure=false
+      - --set
+      - flow_detail=0
+      # Published identities reach targets only through this injection, so both
+      # are required: the URL Workers use for the Dispatcher (DISPATCHER_PUBLIC_URL,
+      # reachable from ca-ua-egress) and the shared gateway_identity_token file.
+      - --set
+      - identity_dispatcher_url=${CA_GATEWAY_IDENTITY_DISPATCHER_URL:?set CA_GATEWAY_IDENTITY_DISPATCHER_URL to the Dispatcher URL Workers use (DISPATCHER_PUBLIC_URL)}
+      - --set
+      - identity_token_file=/run/gateway-identity/token
+    volumes:
+      - type: bind
+        source: ${CA_GATEWAY_IDENTITY_TOKEN_FILE:-./gateway-identity.token}
+        target: /run/gateway-identity/token
+        read_only: true
+        bind:
+          create_host_path: false
+      - ../images/egress-gateway/identity_injection.py:/addons/identity_injection.py:ro
+      - ../images/egress-gateway/noise_governor.py:/addons/noise_governor.py:ro
+      - ../images/egress-gateway/ua_marker.py:/addons/ua_marker.py:ro
+      - ../images/egress-gateway/host_headers.py:/addons/host_headers.py:ro
+      - ../images/egress-gateway/scope_enforcer.py:/addons/scope_enforcer.py:ro
+      - ../images/egress-gateway/traffic_recorder.py:/addons/traffic_recorder.py:ro
+      - ../images/egress-gateway/traffic_store.py:/addons/traffic_store.py:ro
+      - ../images/egress-gateway/control_file.py:/addons/control_file.py:ro
+      - proxy-ca:/var/lib/mitmproxy
+      - traffic-data:/traffic-data
+    restart: unless-stopped
+
+networks:
+  # DAST Worker bridge, named so Dispatcher-created Workers can join it.
+  ca-ua-egress:
+    name: ca-ua-egress
+    driver: bridge
+    enable_ipv6: false
+    driver_opts:
+      com.docker.network.bridge.name: ca-ua-egress
+    ipam:
+      config:
+        - subnet: 172.30.247.0/24
+          gateway: 172.30.247.1
+
+volumes:
+  server-mysql:
+  server-data:
+  dispatcher-data:
+  proxy-ca:
+  traffic-data:

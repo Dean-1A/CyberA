@@ -1,0 +1,203 @@
+/* A run's continuation is provenance, not a second success status. */
+.run-recovery-summary {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 0 12px;
+  color: var(--ink);
+  font-family: var(--ui);
+}
+.run-recovery-heading,
+.run-recovery-title,
+.run-recovery-execution,
+.run-recovery-execution > div {
+  display: flex;
+  align-items: center;
+}
+.run-recovery-heading {
+  justify-content: space-between;
+  gap: 16px;
+}
+.run-recovery-title {
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.run-recovery-title h4 {
+  margin: 0;
+  font-size: var(--workbench-title);
+  line-height: 1.5;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.run-recovery-title > span {
+  color: var(--muted);
+  font-size: var(--workbench-meta);
+}
+.run-recovery-state {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 6px;
+  color: var(--muted);
+  font-size: var(--workbench-meta);
+  font-weight: 550;
+}
+.run-recovery-state i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.run-recovery-state.is-bad {
+  color: var(--bad);
+}
+.run-recovery-state.is-ok {
+  color: var(--ok);
+}
+.run-recovery-state.is-busy {
+  color: var(--brand);
+}
+.run-recovery-connection {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 12px;
+  font-size: var(--workbench-meta);
+  line-height: 1.65;
+  color: var(--muted);
+}
+.run-recovery-connection > .anticon {
+  margin-top: 3px;
+  font-size: 14px;
+}
+.run-recovery-connection > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+.run-recovery-connection strong {
+  font-weight: 550;
+}
+.run-recovery-connection.is-confirmed > .anticon,
+.run-recovery-connection.is-confirmed strong {
+  color: var(--ok);
+}
+.run-recovery-execution {
+  justify-content: space-between;
+  gap: 8px 20px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: var(--workbench-meta);
+  line-height: 1.7;
+}
+.run-recovery-execution > span {
+  overflow-wrap: anywhere;
+}
+.run-recovery-execution > div {
+  flex-wrap: wrap;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.run-recovery-note {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: var(--workbench-meta);
+}
+.run-recovery-identifiers {
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.run-recovery-identifiers > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 2px 2px;
+  list-style: none;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: var(--workbench-meta);
+  line-height: 1.7;
+}
+.run-recovery-identifiers > summary::-webkit-details-marker {
+  display: none;
+}
+.run-recovery-identifiers > summary:hover {
+  color: var(--brand);
+}
+.run-recovery-identifiers > summary:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+.run-recovery-identifiers > summary code {
+  color: var(--copy);
+  font: var(--workbench-micro)/1.7 var(--mono);
+  overflow-wrap: anywhere;
+}
+.run-recovery-identifiers > summary > .anticon {
+  margin-left: auto;
+  font-size: 10px;
+}
+.run-recovery-identifiers[open] > summary > .anticon {
+  transform: rotate(180deg);
+}
+.run-recovery-identifiers dl {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 9px 12px;
+  margin: 12px 0 0;
+  font-size: var(--workbench-meta);
+  line-height: 1.65;
+}
+.run-recovery-identifiers dt {
+  color: var(--muted);
+}
+.run-recovery-identifiers dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--copy);
+  font: var(--workbench-micro)/1.8 var(--mono);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.run-recovery-identifiers dd > span {
+  display: block;
+}
+.run-recovery-usage {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: var(--workbench-micro);
+  line-height: 1.8;
+  font-variant-numeric: tabular-nums;
+}
+.run-log-recovery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--muted);
+  font: var(--workbench-meta)/1.7 var(--ui);
+}
+.run-log-recovery > span:first-child {
+  color: var(--copy);
+  font-weight: 550;
+}
+@media (max-width: 480px) {
+  .run-recovery-heading {
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .run-recovery-title {
+    gap: 2px 8px;
+  }
+  .run-recovery-title h4 {
+    font-size: var(--workbench-title);
+  }
+  .run-recovery-identifiers dl {
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 8px;
+  }
+}

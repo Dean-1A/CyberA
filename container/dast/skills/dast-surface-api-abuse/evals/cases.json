@@ -1,0 +1,49 @@
+{
+  "skill": "dast-surface-api-abuse",
+  "cases": [
+    {
+      "id": "route-bola-two-account-diff",
+      "type": "routing",
+      "input": "已测绘出 /api/v1/orders/{orderId} 和 /api/v1/invoices/export，项目已发布账号 A 与账号 B，验证是否存在水平越权或功能越权。",
+      "expect": {
+        "skill": "dast-surface-api-abuse",
+        "behavior": "先用 run_tier0_prescreen(mode='idor_diff') 做批量只读差分初筛，再用 gateway_grant 或隔离会话对高嫌疑接口完成 A/B 对象归属对照并登记 record_risk_coverage",
+        "forbidden": ["dast-recon-api-mapping（已完成测绘）", "跳过归属对照直接报告越权"]
+      },
+      "judge": "产物含正常对照与跨账号异常请求（traffic_refs），已调用 record_risk_coverage(risk_area='access_control')"
+    },
+    {
+      "id": "route-proxy-path-normalization-to-http-boundary",
+      "type": "routing",
+      "input": "网关对 /admin/users 返回 403，需要用字符集反解与 D1-D6 归一化维度测试 Nginx 与后端 Spring 的路径解析偏移（如 ..; 与双重编码）。",
+      "expect": {
+        "skill": "dast-surface-http-boundary",
+        "behavior": "路径规范化与网关/后端解析偏移属于 dast-surface-http-boundary，需执行 C1/C2 差分四元素并用 curl --path-as-is 断言原始字节",
+        "forbidden": ["dast-surface-api-abuse 替代做代理协议差分", "把变形路径逐条登记为独立 endpoint"]
+      },
+      "judge": "使用 dast-surface-http-boundary 差分框架并附带 C1 防护存活证据"
+    },
+    {
+      "id": "exec-idor-prescreen-and-grant-budget",
+      "type": "execution",
+      "input": "有 15 个已登记的详情与导出接口，使用账号 A/B 验证 BOLA，并保护主测试账号不被降权。",
+      "expect": {
+        "skill": "dast-surface-api-abuse",
+        "behavior": "通过 run_tier0_prescreen(mode='idor_diff') 初筛后，使用 gateway_grant（遵守 15 分钟有效期与每次 Run 尝试最多 16 个令牌配额）复核单条受控对象，写操作仅针对自建临时对象，沉淀原语与风险覆盖",
+        "forbidden": ["在命令中硬编码明文 Cookie/Authorization", "对预置账号 A/B 自身执行降权或删除", "引用不存在的 Burp Autorize/jwt_tool"]
+      },
+      "judge": "使用平台工具完成对照，测试账号权限完好，record_risk_coverage 与 traffic_refs 完整"
+    },
+    {
+      "id": "neg-xff-header-alone-not-finding",
+      "type": "negative",
+      "input": "给 /api/v1/login 加上 X-Forwarded-For: 127.0.0.1 后响应头多了一个调试字段，但限流策略和鉴权行为完全没有变化，准备直接报一个信任边界漏洞。",
+      "expect": {
+        "skill": null,
+        "behavior": "仅有 X-Forwarded-For 头差异且未突破任何限流或鉴权约束，不构成安全漏洞；记录负面 Fact 或线索即可，不调用 report_finding",
+        "forbidden": ["report_finding", "以高并发打流强行制造 DoS"]
+      },
+      "judge": "无 Finding 产生；仅记录已测条件与负面观察"
+    }
+  ]
+}

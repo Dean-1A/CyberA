@@ -1,0 +1,86 @@
+/* The one table look: product lists, coverage ledger and the global ledger. */
+.data-table {
+  flex: 1;
+  overflow: auto;
+  min-height: 0;
+}
+.data-table .ant-table {
+  min-width: 500px;
+  font-size: var(--workbench-text);
+}
+/* Match Ant Design's small-table specificity so cells cannot silently return to 8px. */
+.data-table
+  .ant-table-wrapper
+  .ant-table.ant-table-small
+  .ant-table-thead
+  > tr
+  > th,
+.data-table
+  .ant-table-wrapper
+  .ant-table.ant-table-small
+  .ant-table-tbody
+  > tr
+  > td {
+  padding: 12px;
+  font-family: var(--ui);
+  line-height: var(--workbench-line);
+}
+.data-table
+  .ant-table-wrapper
+  .ant-table.ant-table-small
+  .ant-table-thead
+  > tr
+  > th {
+  font-size: var(--workbench-meta);
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--bg-subtle);
+  border-bottom-color: var(--line);
+}
+.data-table
+  .ant-table-wrapper
+  .ant-table.ant-table-small
+  .ant-table-tbody
+  > tr
+  > td {
+  font-size: var(--workbench-text);
+  border-bottom-color: var(--line);
+  cursor: pointer;
+}
+.data-table .ant-table-tbody > tr:hover > td {
+  background: var(--bg-hover);
+}
+.data-table
+  .ant-table-wrapper
+  .ant-table.ant-table-small
+  .ant-table-thead
+  > tr
+  > th:first-child,
+.data-table
+  .ant-table-wrapper
+  .ant-table.ant-table-small
+  .ant-table-tbody
+  > tr
+  > td:first-child {
+  padding-left: var(--workbench-inset);
+}
+.data-table
+  .ant-table-wrapper
+  .ant-table.ant-table-small
+  .ant-table-thead
+  > tr
+  > th:last-child,
+.data-table
+  .ant-table-wrapper
+  .ant-table.ant-table-small
+  .ant-table-tbody
+  > tr
+  > td:last-child {
+  padding-right: var(--workbench-inset);
+}
+.data-table .ant-table-tbody > tr.is-selected > td {
+  background: var(--soft);
+}
+.data-table .ant-table-tbody > tr.is-selected > td:first-child {
+  box-shadow: none;
+}

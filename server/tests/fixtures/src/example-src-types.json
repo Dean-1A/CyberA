@@ -1,0 +1,124 @@
+{
+  "complete": true,
+  "options": [
+    {
+      "path": [
+        "Web漏洞",
+        "逻辑漏洞"
+      ],
+      "occurrence": 1
+    },
+    {
+      "path": [
+        "Web漏洞",
+        "信息泄露"
+      ],
+      "occurrence": 1
+    },
+    {
+      "path": [
+        "Web漏洞",
+        "SSRF"
+      ],
+      "occurrence": 1
+    },
+    {
+      "path": [
+        "Web漏洞",
+        "XSS",
+        "反射型XSS"
+      ],
+      "occurrence": 1
+    },
+    {
+      "path": [
+        "Web漏洞",
+        "XSS",
+        "存储型XSS"
+      ],
+      "occurrence": 1
+    },
+    {
+      "path": [
+        "Web漏洞",
+        "注入",
+        "SQL注入"
+      ],
+      "occurrence": 1
+    },
+    {
+      "path": [
+        "Web漏洞",
+        "注入",
+        "命令注入"
+      ],
+      "occurrence": 1
+    },
+    {
+      "path": [
+        "Web漏洞",
+        "权限控制缺失",
+        "平行越权"
+      ],
+      "occurrence": 1
+    },
+    {
+      "path": [
+        "Web漏洞",
+        "权限控制缺失",
+        "垂直越权"
+      ],
+      "occurrence": 1
+    },
+    {
+      "path": [
+        "Web漏洞",
+        "权限控制缺失",
+        "其他权限控制缺失"
+      ],
+      "occurrence": 1
+    },
+    {
+      "path": [
+        "Web漏洞",
+        "认证缺失",
+        "密码重置"
+      ],
+      "occurrence": 1
+    },
+    {
+      "path": [
+        "APP类"
+      ],
+      "occurrence": 1
+    },
+    {
+      "path": [
+        "IoT及云端",
+        "通过其他非预期方式实现设备控制或影响"
+      ],
+      "occurrence": 1
+    },
+    {
+      "path": [
+        "IoT及云端",
+        "通过其他非预期方式实现设备控制或影响"
+      ],
+      "occurrence": 2
+    },
+    {
+      "path": [
+        "IoT及云端",
+        "获取设备核心组件普通用户权限"
+      ],
+      "occurrence": 1
+    },
+    {
+      "path": [
+        "IoT及云端",
+        "获取系统敏感信息"
+      ],
+      "occurrence": 1
+    }
+  ]
+}

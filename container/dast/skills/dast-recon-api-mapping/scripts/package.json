@@ -1,0 +1,9 @@
+{
+  "name": "dast-recon-api-mapping-runtime",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Headless runtime API harvester for the dast-recon-api-mapping skill",
+  "dependencies": {
+    "puppeteer-core": "^23.11.1"
+  }
+}

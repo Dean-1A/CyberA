@@ -1,0 +1,16 @@
+.list-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px var(--workbench-inset);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font: 400 var(--workbench-meta) / var(--workbench-line) var(--ui);
+  font-variant-numeric: tabular-nums;
+}
+.list-pager .ant-btn {
+  height: var(--workbench-control);
+  font-size: var(--workbench-text);
+  line-height: var(--workbench-line);
+}
